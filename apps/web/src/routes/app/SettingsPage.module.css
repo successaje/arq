@@ -1,0 +1,68 @@
+.page {
+  max-width: var(--w-read);
+  display: grid;
+  gap: var(--s-10);
+}
+
+.page > h1 {
+  font-size: var(--text-3xl);
+}
+
+.section {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line-strong);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.sectionHead h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.lede {
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+.danger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--fail) 25%, var(--line));
+  border-radius: var(--r-md);
+}
+
+.dangerTitle {
+  font-weight: 500;
+}
+
+.danger p:last-child {
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 560px) {
+  .danger {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
