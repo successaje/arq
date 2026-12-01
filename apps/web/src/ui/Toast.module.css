@@ -1,0 +1,86 @@
+.region {
+  position: fixed;
+  z-index: 60;
+  right: var(--s-4);
+  bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--s-2);
+  width: min(380px, calc(100vw - 2 * var(--s-4)));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s-3);
+  align-items: start;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  animation: toast-in var(--t-enter) var(--ease);
+}
+
+.icon {
+  padding-top: 1px;
+}
+
+.success .icon {
+  color: color-mix(in srgb, var(--pass) 60%, var(--on-ink));
+}
+
+.error .icon {
+  color: color-mix(in srgb, var(--fail) 60%, var(--on-ink));
+}
+
+.body {
+  min-width: 0;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.desc {
+  font-size: var(--text-sm);
+  opacity: 0.78;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.close:hover {
+  opacity: 1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .region {
+    left: var(--s-4);
+    right: var(--s-4);
+    width: auto;
+    bottom: calc(var(--tabbar-h) + var(--s-3) + env(safe-area-inset-bottom));
+  }
+}

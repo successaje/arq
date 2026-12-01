@@ -1,0 +1,60 @@
+.zone {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  padding: clamp(var(--s-8), 6vw, var(--s-12)) var(--s-6);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease);
+}
+
+.zone:hover,
+.zone:focus-within {
+  border-color: var(--ink-2);
+}
+
+.zone:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.over {
+  border-color: var(--seal);
+  background: var(--seal-soft);
+}
+
+.busy {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sunken);
+  color: var(--ink-2);
+  margin-bottom: var(--s-1);
+}
+
+.over .icon {
+  background: var(--surface);
+  color: var(--seal);
+}
+
+.title {
+  font-weight: 500;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  max-width: 420px;
+}

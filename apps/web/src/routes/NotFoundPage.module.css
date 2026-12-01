@@ -1,0 +1,21 @@
+.page {
+  max-width: var(--w-read);
+  margin: 0 auto;
+  padding: var(--s-24) var(--gutter);
+  display: grid;
+  gap: var(--s-4);
+}
+
+.page h1 {
+  font-size: var(--text-3xl);
+}
+
+.code {
+  font-family: var(--font-mono);
+  color: var(--seal);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  margin-top: var(--s-4);
+}

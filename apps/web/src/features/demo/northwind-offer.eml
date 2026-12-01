@@ -1,0 +1,26 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=northwind-labs.example; h=Content-Type: MIME-Version: Message-ID: Date:
+ Subject: To: From; q=dns/txt; s=nl2026; t=1796202845;
+ bh=Ak4XllwXACCL8W7DKXzBT/3Yl8JUIMT+AROPr1YimUo=;
+ b=PvyQYTK+ln+uhW1TXr96vPQbFIrvUazhtrsY8SVu7ZveUvwqGoLr8V3rX4UIJlQIyO1Lfl1kV
+ euYfcBMEWJBW6ao4z8DmO6OR/uK+t4NwwcCZWfCgwwu1vRYFb8w5dxzEqZ13KUkqcpvKCJ5S4O2
+ pGm48stGhoWQyix2sHgT60ECp83T+I+5KBaUFamT//N6Hj7e++tm+iAIF0w5G3mF3Cv/60EsKVq
+ LuVdciVCyThF1DIgxsvK+gpXfxZ7ys+pBC7W8qcKph91peCSPWD7lZWuWaneI5z+RPRZXXetyjF
+ B98akq1ZAJSvz8mikTe5bGzZOY4jlApC18PUCMdQz/fQ==
+From: Northwind Labs People Team <people@northwind-labs.example>
+To: Maya Okafor <maya.okafor@example.org>
+Subject: Your offer from Northwind Labs
+Date: Wed, 02 Dec 2026 09:14:00 +0000
+Message-ID: <offer-7f3a91@northwind-labs.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Maya,
+
+We're delighted to offer you the role of Senior Data Engineer.
+
+Your base salary is €84,000 a year, and the role is fully remote.
+Your start date is 5 January 2027.
+
+Welcome aboard,
+Northwind Labs People Team

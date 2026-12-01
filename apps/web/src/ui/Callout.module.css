@@ -1,0 +1,75 @@
+.callout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  animation: enter var(--t-base) var(--ease);
+}
+
+.icon {
+  padding-top: 1px;
+}
+
+.body {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.text {
+  color: var(--ink-2);
+  font-size: var(--text-md);
+}
+
+.action {
+  margin-top: var(--s-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.info .icon {
+  color: var(--ink-2);
+}
+
+.warn {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 25%, transparent);
+}
+.warn .icon {
+  color: var(--warn);
+}
+
+.error {
+  background: var(--fail-soft);
+  border-color: color-mix(in srgb, var(--fail) 25%, transparent);
+}
+.error .icon {
+  color: var(--fail);
+}
+
+.success {
+  background: var(--pass-soft);
+  border-color: color-mix(in srgb, var(--pass) 25%, transparent);
+}
+.success .icon {
+  color: var(--pass);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

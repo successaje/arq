@@ -1,0 +1,44 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-xs);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.pass {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.fail {
+  background: var(--fail-soft);
+  color: var(--fail);
+}
+
+.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.neutral,
+.pending {
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.sealed {
+  background: var(--seal-soft);
+  color: var(--seal);
+}
+
+.quiet {
+  background: transparent;
+  padding: 0;
+  height: auto;
+}

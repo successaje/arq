@@ -20,7 +20,8 @@
     "arq:register-kem": "tsx --env-file=contracts/.env scripts/register-kem-key.ts",
     "arq:reverify": "tsx scripts/reverify.ts",
     "arq:demo-domain": "tsx scripts/demo-domain.ts",
-    "typecheck:scripts": "tsc -p tsconfig.scripts.json"
+    "typecheck:scripts": "tsc -p tsconfig.scripts.json",
+    "arq:demo-fixtures": "tsx scripts/make-demo-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
