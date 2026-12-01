@@ -12,13 +12,23 @@ import { RouterProvider } from "react-router-dom";
 import { router } from "./router";
 import { ToastProvider } from "./ui";
 
-const container = document.getElementById("root");
-if (!container) throw new Error("Root element #root not found");
+async function boot() {
+  // Development-only QoreX stand-in (src/dev/devWallet.ts). The import is
+  // statically unreachable in production builds and is removed by Vite.
+  const devMnemonic = import.meta.env.VITE_DEV_WALLET_MNEMONIC as string | undefined;
+  if (import.meta.env.DEV && devMnemonic) {
+    await (await import("./dev/devWallet")).installDevWallet(devMnemonic);
+  }
 
-createRoot(container).render(
-  <React.StrictMode>
-    <ToastProvider>
-      <RouterProvider router={router} />
-    </ToastProvider>
-  </React.StrictMode>,
-);
+  const container = document.getElementById("root");
+  if (!container) throw new Error("Root element #root not found");
+  createRoot(container).render(
+    <React.StrictMode>
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
+    </React.StrictMode>,
+  );
+}
+
+void boot();
