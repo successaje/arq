@@ -25,7 +25,8 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "mailauth": "^4.8.0"
   },
   "dependencies": {
     "@arq/core": "workspace:^",
@@ -33,7 +34,6 @@
     "@qorechain/qoreseal": "^0.1.0",
     "@qorechain/qoresign": "^0.2.0",
     "@qorechain/sdk": "^0.14.0",
-    "mailauth": "^4.8.0",
     "viem": "^2.21.0"
   }
 }
