@@ -1,0 +1,22 @@
+.page {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+
+.head h1 {
+  font-size: var(--text-3xl);
+}
+
+@media (max-width: 560px) {
+  .head > a {
+    width: 100%;
+  }
+}
