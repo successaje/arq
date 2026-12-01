@@ -23,9 +23,6 @@ importers:
       '@qorechain/sdk':
         specifier: ^0.14.0
         version: 0.14.0(viem@2.58.8(typescript@5.9.3))
-      mailauth:
-        specifier: ^4.8.0
-        version: 4.13.3
       viem:
         specifier: ^2.21.0
         version: 2.58.8(typescript@5.9.3)
@@ -33,6 +30,9 @@ importers:
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
+      mailauth:
+        specifier: ^4.8.0
+        version: 4.13.3
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -107,26 +107,40 @@ importers:
 
   packages/core:
     dependencies:
+      '@noble/curves':
+        specifier: ^2.0.0
+        version: 2.4.0
       '@noble/hashes':
-        specifier: ^1.5.0
-        version: 1.8.0
+        specifier: ^2.4.0
+        version: 2.4.0
+      '@qorechain/qoreseal':
+        specifier: ^0.1.0
+        version: 0.1.0
+      '@scure/base':
+        specifier: ^2.0.0
+        version: 2.4.0
+      postal-mime:
+        specifier: ^2.4.0
+        version: 2.7.6
       viem:
         specifier: ^2.21.0
         version: 2.58.8(typescript@5.9.3)
     devDependencies:
+      '@qorechain/qoresign':
+        specifier: ^0.2.0
+        version: 0.2.0
       '@types/node':
         specifier: ^22.7.5
         version: 22.20.7
+      mailauth:
+        specifier: ^4.8.0
+        version: 4.13.3
       typescript:
         specifier: ^5.6.3
         version: 5.9.3
       vitest:
         specifier: ^2.1.0
         version: 2.1.9(@types/node@22.20.7)
-    optionalDependencies:
-      mailauth:
-        specifier: ^4.8.0
-        version: 4.13.3
 
 packages:
 
@@ -1229,6 +1243,9 @@ packages:
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
+  postal-mime@2.7.6:
+    resolution: {integrity: sha512-UUlyE2KlxmvwMGq060onF/VWU3zD6dVW31FwokQ5v26jWd35fbs2MoTFzh+jXnPwAyV2MULMKXcBInGOl5TO6Q==}
+
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -2180,7 +2197,7 @@ snapshots:
 
   '@scure/bip32@1.7.0':
     dependencies:
-      '@noble/curves': 1.9.1
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
 
@@ -2598,6 +2615,8 @@ snapshots:
   pathval@2.0.1: {}
 
   picocolors@1.1.1: {}
+
+  postal-mime@2.7.6: {}
 
   postcss@8.5.34:
     dependencies:
