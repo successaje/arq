@@ -1,0 +1,76 @@
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  animation: page-enter var(--t-enter) var(--ease);
+}
+
+.verdict {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-5) var(--s-6);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+}
+
+.text {
+  max-width: 60ch;
+}
+
+.pass .verdict {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.fail .verdict {
+  background: var(--fail-soft);
+  color: var(--fail);
+}
+
+.warn .verdict {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.neutral .verdict {
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.text {
+  color: var(--ink-2);
+}
+
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: var(--s-1) var(--s-6);
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  padding: var(--s-3) 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.checks li + li {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 560px) {
+  .verdict,
+  .checks {
+    padding-left: var(--s-4);
+    padding-right: var(--s-4);
+  }
+}
