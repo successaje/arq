@@ -1,0 +1,39 @@
+{
+  "name": "arq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Arq: evidence that outlives RSA. A post-quantum witness for email (DKIM) on QoreChain.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.2.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** build && pnpm --filter web build",
+    "test": "pnpm -r --filter ./packages/** test && pnpm contracts:test",
+    "typecheck": "pnpm -r typecheck && pnpm typecheck:scripts",
+    "dev": "pnpm --filter web dev",
+    "contracts:build": "cd contracts && forge build",
+    "contracts:test": "cd contracts && forge test -vv",
+    "arq:verify-eml": "tsx scripts/verify-eml.ts",
+    "arq:register-kem": "tsx --env-file=contracts/.env scripts/register-kem-key.ts",
+    "arq:reverify": "tsx scripts/reverify.ts",
+    "arq:demo-domain": "tsx scripts/demo-domain.ts",
+    "typecheck:scripts": "tsc -p tsconfig.scripts.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@arq/core": "workspace:^",
+    "@cosmjs/stargate": "^0.39.0",
+    "@qorechain/qoreseal": "^0.1.0",
+    "@qorechain/qoresign": "^0.2.0",
+    "@qorechain/sdk": "^0.14.0",
+    "mailauth": "^4.8.0",
+    "viem": "^2.21.0"
+  }
+}
