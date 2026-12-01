@@ -1,0 +1,32 @@
+.page {
+  max-width: var(--w-read);
+  margin: 0 auto;
+  display: grid;
+  gap: var(--s-6);
+}
+
+.head {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.head h1 {
+  font-size: var(--text-3xl);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+@media (max-width: 560px) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}

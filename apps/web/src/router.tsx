@@ -1,6 +1,8 @@
 import { createBrowserRouter } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { SiteLayout } from "./layouts/SiteLayout";
+import { OpenPage } from "./routes/app/OpenPage";
+import { RecordPage } from "./routes/app/RecordPage";
 import { SettingsPage } from "./routes/app/SettingsPage";
 import { VaultPage } from "./routes/app/VaultPage";
 import { WitnessPage } from "./routes/app/WitnessPage";
@@ -22,6 +24,8 @@ export const router = createBrowserRouter(
       children: [
         { index: true, element: <VaultPage /> },
         { path: "witness", element: <WitnessPage /> },
+        { path: "r/:commitment", element: <RecordPage /> },
+        { path: "open", element: <OpenPage /> },
         { path: "settings", element: <SettingsPage /> },
         { path: "*", element: <NotFoundPage /> },
       ],
