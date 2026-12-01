@@ -76,3 +76,15 @@ export async function readWitness(commitment: Hex): Promise<WitnessRecord> {
     selectorHash,
   };
 }
+
+/** The transaction that witnessed `commitment`, from the registry's event log. */
+export async function findWitnessTx(commitment: Hex): Promise<Hex | undefined> {
+  const logs = await publicClient.getContractEvents({
+    address: registryAddress(),
+    abi: registryAbi,
+    eventName: "Witnessed",
+    args: { commitment },
+    fromBlock: config.registryFromBlock,
+  });
+  return logs[0]?.transactionHash ?? undefined;
+}
