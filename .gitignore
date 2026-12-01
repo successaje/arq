@@ -22,3 +22,4 @@ demo-domain/private.pem
 # Local tooling
 .claude/
 .vercel/
+!apps/web/src/features/demo/*.eml
