@@ -153,7 +153,7 @@ function Flow() {
             variant="secondary"
             iconLeft={<Link2 size={16} aria-hidden />}
             onClick={async () => {
-              await navigator.clipboard.writeText(proofLink(r.commitment, r.salt)).catch(() => undefined);
+              await navigator.clipboard.writeText(proofLink(r.commitment, r.salt, r.dkimKeyRecord)).catch(() => undefined);
               toast.show({ kind: "success", title: "Proof link copied", description: "Send it with the email. Whoever has both can check it." });
             }}
           >

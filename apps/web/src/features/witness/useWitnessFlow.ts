@@ -65,6 +65,7 @@ function buildRecord(args: {
     emailDate: email.summary.date,
     dkimKeyHash: email.evidence.dkimKeyHash,
     selectorHash: email.evidence.selectorHash,
+    dkimKeyRecord: email.key.raw,
     witnessedAt: args.witnessedAt,
     blockNumber: args.blockNumber.toString(),
     txHash: args.txHash,
