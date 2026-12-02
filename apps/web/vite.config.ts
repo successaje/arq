@@ -43,9 +43,12 @@ export default defineConfig(({ mode }) => {
           manualChunks(id) {
             if (!id.includes("node_modules")) return undefined;
             if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return "react";
+            if (/[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return "motion";
             if (/[\\/](@qorechain|@noble[\\/]post-quantum)[\\/]/.test(id)) return "pq";
-            // Classical primitives (hashes, Ed25519, base32) are needed by the landing demo too.
-            if (/[\\/](@noble[\\/](hashes|curves|ciphers)|@scure)[\\/]/.test(id)) return "crypto";
+            // Hashes and base encodings are needed early (addresses); curves and ciphers
+            // only by DKIM verification and sealing, which load on demand.
+            if (/[\\/](@noble[\\/]hashes|@scure)[\\/]/.test(id)) return "hashes";
+            if (/[\\/]@noble[\\/](curves|ciphers)[\\/]/.test(id)) return "curves";
             return undefined;
           },
         },

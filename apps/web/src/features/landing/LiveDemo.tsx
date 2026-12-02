@@ -1,9 +1,35 @@
 import { ArrowRight, Check } from "lucide-react";
-import { ForgeryDemo } from "../demo/ForgeryDemo";
-import { LinkButton, Reveal } from "../../ui";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { LinkButton, Reveal, Skeleton } from "../../ui";
 import styles from "./LiveDemo.module.css";
 
+// The demo verifies DKIM for real (postal-mime, RSA/Ed25519): load it as its section approaches.
+const ForgeryDemo = lazy(() => import("../demo/ForgeryDemo").then((m) => ({ default: m.ForgeryDemo })));
+
+function useNear<T extends Element>(margin = "600px") {
+  const ref = useRef<T>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setNear(true);
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [margin]);
+  return [ref, near] as const;
+}
+
+function DemoPlaceholder() {
+  return (
+    <div className={styles.placeholder} aria-hidden>
+      <Skeleton height={36} width={300} />
+      <Skeleton height={220} />
+    </div>
+  );
+}
+
 export function LiveDemo() {
+  const [ref, near] = useNear<HTMLDivElement>();
   return (
     <section id="demo" className={styles.section} aria-labelledby="demo-title">
       <div className={styles.inner}>
@@ -31,9 +57,17 @@ export function LiveDemo() {
             Try it in the checker
           </LinkButton>
         </Reveal>
-        <Reveal className={styles.demo} delay={120}>
-          <ForgeryDemo />
-        </Reveal>
+        <div ref={ref} className={styles.demo}>
+          <Reveal delay={120}>
+            {near ? (
+              <Suspense fallback={<DemoPlaceholder />}>
+                <ForgeryDemo />
+              </Suspense>
+            ) : (
+              <DemoPlaceholder />
+            )}
+          </Reveal>
+        </div>
       </div>
     </section>
   );

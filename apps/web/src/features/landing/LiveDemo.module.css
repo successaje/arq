@@ -69,3 +69,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+.placeholder {
+  display: grid;
+  gap: var(--s-3);
+}
