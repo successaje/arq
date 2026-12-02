@@ -1,5 +1,22 @@
+import { copyFileSync } from "node:fs";
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+
+/**
+ * Static hosting (GitHub Pages) has no SPA rewrites: serving index.html as
+ * 404.html lets deep links like /arq/app/witness boot the app.
+ */
+function spaFallback(): Plugin {
+  return {
+    name: "arq-spa-fallback",
+    apply: "build",
+    closeBundle() {
+      const out = resolve(__dirname, "dist");
+      copyFileSync(resolve(out, "index.html"), resolve(out, "404.html"));
+    },
+  };
+}
 
 // The public endpoints are CORS-open since 28 Nov 2026, so the app calls them
 // directly. The /lcd proxy is kept for pointing at a local node
@@ -11,8 +28,22 @@ export default defineConfig(({ mode }) => {
     "/lcd": { target, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/lcd/, "") },
   };
   return {
-    plugins: [react()],
+    // "/arq/" on GitHub Pages (set by CI), "/" everywhere else.
+    base: process.env.ARQ_BASE_PATH ?? "/",
+    plugins: [react(), spaFallback()],
     server: { port: 5173, proxy },
     preview: { proxy },
+    build: {
+      target: "es2022",
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            react: ["react", "react-dom", "react-router-dom"],
+            chain: ["viem"],
+            pq: ["@qorechain/qoreseal", "@qorechain/qoresign"],
+          },
+        },
+      },
+    },
   };
 });
