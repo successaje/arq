@@ -4,7 +4,7 @@
 
 **Evidence that outlives RSA.** Arq witnesses an email's DKIM signature with a post-quantum key on QoreChain, so the email still counts as evidence after quantum computers can forge the signatures email relies on.
 
-**Live app:** https://successaje.github.io/arq/ · **Public checker:** https://successaje.github.io/arq/verify · Built for Build Before Q-Day (QoreChain Developer Fest), Encrypted Apps track.
+**Live app:** https://arq-witness.vercel.app · **Public checker:** https://arq-witness.vercel.app/verify · Mirror: https://successaje.github.io/arq/ · Built for Build Before Q-Day (QoreChain Developer Fest), Encrypted Apps track.
 
 ---
 
@@ -55,7 +55,7 @@ Checked live on diana:
 | Valid classical transaction, bogus ML-DSA signature | reverts `BadSignature()` (`0x5cd5d233`) |
 | Account without a registered post-quantum key | reverts `PqcKeyNotUsable(address)` (`0x4496d274`) |
 
-Try it without an email of your own: open the [public checker](https://successaje.github.io/arq/verify) and press **Check the original** or **Check the forgery**.
+Try it without an email of your own: open the [public checker](https://arq-witness.vercel.app/verify) and press **Check the original** or **Check the forgery**.
 
 The PQC precompiles are active on diana only. ArqRegistry refuses to run without them (`PrecompileInactive`).
 
@@ -66,10 +66,11 @@ contracts/          ArqRegistry + ArqStatements (Solidity 0.8.28, Foundry), 22 t
 packages/core/      @arq/core: DKIM verification, commitments, statements, vault, sealing (27 tests)
 apps/web/           The product (React + Vite): landing, public checker, vault, witness, records
 scripts/            arq CLI, demo fixtures, deployment recorder
-docs/               product model, architecture, threat model, audit notes, roadmap, AI usage
+docs/               product model, architecture, threat model, audit notes, roadmap
+AI_USAGE.md         how AI was used to build Arq, and what people decided
 ```
 
-Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [AI_USAGE.md](AI_USAGE.md)
 
 ## Run it locally
 
@@ -114,8 +115,8 @@ pnpm arq check message.eml --salt 0x…
 
 ## Deploying the web app
 
-Every push to `main` builds and deploys to GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The registry address comes from the repository variables `ARQ_REGISTRY` and `ARQ_REGISTRY_BLOCK`. CI runs typechecks, core tests, `forge fmt --check`, contract tests and the build on every PR.
+Production runs on Vercel as a static site: `scripts/deploy-vercel.sh` builds the app and uploads only the built files, with SPA rewrites from [`apps/web/vercel.json`](apps/web/vercel.json). Every push to `main` also builds and deploys the GitHub Pages mirror ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The registry address comes from the repository variables `ARQ_REGISTRY` and `ARQ_REGISTRY_BLOCK`. CI runs typechecks, core tests, `forge fmt --check`, contract tests and the build on every PR.
 
 ## Licence
 
-MIT. Scaffolded from `create-qorechain-dapp` 0.14.0 (`foundry` and `fullstack-web` templates). Uses `@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, viem, noble, postal-mime, idb and lucide; `mailauth` in tests only.
+MIT. Scaffolded from `create-qorechain-dapp` 0.14.0 (`foundry` and `fullstack-web` templates). Uses `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoresign`, `@qorechain/qoreseal`, viem, noble, postal-mime, idb, React, React Router, Motion, uqr (QR codes), lucide and Vite; Foundry and forge-std for the contracts; `mailauth` in tests only. Fonts: Newsreader, IBM Plex Sans and IBM Plex Mono via Fontsource (SIL Open Font License).
