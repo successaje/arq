@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arq cover</title>
+    <!--
+      Source for the project cover (1600x900) and the link-preview image (1200x630).
+      Render with: pnpm brand:render   (headless Chrome, see scripts/render-brand.sh)
+      ?size=og switches to the 1200x630 layout.
+    -->
+    <style>
+      @font-face {
+        font-family: "Newsreader";
+        src: url("../../apps/web/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2") format("woff2");
+        font-weight: 200 800;
+      }
+      @font-face {
+        font-family: "Plex Sans";
+        src: url("../../apps/web/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Plex Sans";
+        src: url("../../apps/web/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Plex Sans";
+        src: url("../../apps/web/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "Plex Mono";
+        src: url("../../apps/web/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+
+      :root {
+        --paper: #f6f4ef;
+        --surface: #fffefb;
+        --sunken: #eeebe4;
+        --line: #e1dcd1;
+        --line-strong: #cbc4b6;
+        --ink: #191713;
+        --ink-2: #4a463e;
+        --ink-3: #7a7468;
+        --seal: #b4462b;
+        --seal-soft: #f6e6df;
+        --pass: #1f6b43;
+        --pass-soft: #e3f0e8;
+        --fail: #b42318;
+        --fail-soft: #f8e3e0;
+        /* cover (1600x900) */
+        --w: 1600px;
+        --h: 900px;
+        --pad: 104px;
+        --headline: 88px;
+        --lede: 27px;
+        --card-w: 600px;
+        --u: 1px; /* card unit scale */
+      }
+      .og {
+        --w: 1200px;
+        --h: 630px;
+        --pad: 72px;
+        --headline: 66px;
+        --lede: 22px;
+        --card-w: 430px;
+        --u: 0.68px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: var(--w);
+        height: var(--h);
+        overflow: hidden;
+        background: var(--paper);
+      }
+      body {
+        font-family: "Plex Sans", system-ui, sans-serif;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .board {
+        position: relative;
+        width: var(--w);
+        height: var(--h);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: calc(var(--pad) * 0.6);
+        padding: var(--pad);
+        overflow: hidden;
+      }
+
+      /* faint ledger rules on the right, like an archive register */
+      .board::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 52%;
+        background-image: repeating-linear-gradient(180deg, transparent 0 43px, rgb(25 23 19 / 0.045) 43px 44px);
+        mask-image: linear-gradient(90deg, transparent, #000 30%);
+      }
+
+      .copy {
+        position: relative;
+        display: grid;
+        gap: calc(var(--pad) * 0.28);
+        align-content: center;
+        height: 100%;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .brand span {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: calc(var(--u) * 44);
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+
+      .eyebrow {
+        font-weight: 500;
+        font-size: calc(var(--lede) * 0.72);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--seal);
+      }
+
+      h1 {
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 400;
+        font-size: var(--headline);
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        max-width: 11.5ch;
+      }
+
+      .lede {
+        font-size: var(--lede);
+        line-height: 1.45;
+        color: var(--ink-2);
+        max-width: 25em;
+      }
+
+      .tech {
+        display: flex;
+        gap: 0;
+        font-family: "Plex Mono", monospace;
+        font-size: calc(var(--lede) * 0.66);
+        color: var(--ink-3);
+        position: absolute;
+        bottom: 0;
+        left: 0;
+      }
+      .tech span + span::before {
+        content: "·";
+        margin: 0 14px;
+        color: var(--line-strong);
+      }
+      .og .tech,
+      .og .lede {
+        display: none;
+      }
+      .og .copy {
+        gap: 22px;
+      }
+
+      /* Cards */
+      .stack {
+        position: relative;
+        width: var(--card-w);
+        height: calc(var(--u) * 700);
+      }
+
+      .card {
+        position: absolute;
+        width: var(--card-w);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: calc(var(--u) * 14);
+        box-shadow:
+          0 calc(var(--u) * 30) calc(var(--u) * 60) calc(var(--u) * -24) rgb(25 23 19 / 0.28),
+          0 2px 6px rgb(25 23 19 / 0.06);
+        overflow: hidden;
+      }
+
+      .card.back {
+        top: 0;
+        left: calc(var(--u) * -70);
+        transform: rotate(-3deg);
+      }
+      .card.back::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgb(246 244 239 / 0.25);
+      }
+
+      .card.front {
+        bottom: 0;
+        right: calc(var(--u) * -20);
+        transform: rotate(1.4deg);
+      }
+
+      .mail {
+        padding: calc(var(--u) * 22) calc(var(--u) * 28) calc(var(--u) * 18);
+        display: grid;
+        gap: calc(var(--u) * 8);
+        border-bottom: 1px solid var(--line);
+      }
+      .from {
+        font-size: calc(var(--u) * 17);
+        display: flex;
+        gap: calc(var(--u) * 10);
+        align-items: baseline;
+      }
+      .from b {
+        font-weight: 600;
+      }
+      .from small {
+        color: var(--ink-3);
+        font-size: calc(var(--u) * 15);
+      }
+      .subject {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: calc(var(--u) * 29);
+        line-height: 1.15;
+      }
+      .excerpt {
+        padding: calc(var(--u) * 12) calc(var(--u) * 16);
+        border-left: calc(var(--u) * 3) solid var(--line-strong);
+        background: var(--sunken);
+        border-radius: 0 4px 4px 0;
+        color: var(--ink-2);
+        font-size: calc(var(--u) * 18);
+        line-height: 1.45;
+      }
+      .back .excerpt {
+        border-left-color: var(--fail);
+      }
+
+      .rows {
+        list-style: none;
+        padding: calc(var(--u) * 2) calc(var(--u) * 28);
+      }
+      .rows li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: calc(var(--u) * 10) 0;
+        font-size: calc(var(--u) * 16);
+        color: var(--ink-2);
+      }
+      .rows li + li {
+        border-top: 1px solid var(--line);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 6);
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 10);
+        border-radius: calc(var(--u) * 4);
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .pill svg {
+        width: calc(var(--u) * 14);
+        height: calc(var(--u) * 14);
+      }
+      .pass {
+        background: var(--pass-soft);
+        color: var(--pass);
+      }
+      .fail {
+        background: var(--fail-soft);
+        color: var(--fail);
+      }
+      .sealed {
+        background: var(--seal-soft);
+        color: var(--seal);
+      }
+
+      .verdict {
+        padding: calc(var(--u) * 14) calc(var(--u) * 28);
+        font-weight: 500;
+        font-size: calc(var(--u) * 18);
+      }
+      .verdict.real {
+        background: var(--pass-soft);
+        color: var(--pass);
+      }
+      .verdict.fake {
+        background: var(--fail-soft);
+        color: var(--fail);
+      }
+
+      /* the wax seal pressed onto the original */
+      .stamp {
+        position: absolute;
+        right: calc(var(--u) * -58);
+        top: calc(var(--u) * 318);
+        transform: rotate(-12deg);
+        filter: drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 10) rgb(120 30 10 / 0.35));
+        z-index: 5;
+      }
+      .stamp svg {
+        width: calc(var(--u) * 104);
+        height: calc(var(--u) * 104);
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      if (new URLSearchParams(location.search).get("size") === "og") document.documentElement.classList.add("og");
+    </script>
+    <main class="board">
+      <section class="copy">
+        <div class="brand">
+          <svg width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14.5" fill="#b4462b" />
+            <circle cx="16" cy="16" r="11.25" fill="none" stroke="#fff" stroke-opacity=".35" />
+            <path d="M10.5 22.5V15a5.5 5.5 0 0 1 11 0v7.5M8.5 22.5h15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Arq</span>
+        </div>
+        <p class="eyebrow">Post-quantum evidence for email</p>
+        <h1>Keep your emails provable after RSA falls.</h1>
+        <p class="lede">
+          Arq witnesses an email's signature with a <span style="white-space: nowrap">post-quantum</span> key on QoreChain. A forgery made after the key falls can't go
+          back in time.
+        </p>
+        <p class="tech"><span>ML-DSA-87 · pqcVerify</span><span>ML-KEM-1024 sealed copies</span><span>QoreChain</span></p>
+      </section>
+
+      <section class="stack" aria-hidden="true">
+        <article class="card back">
+          <div class="mail">
+            <p class="from"><b>Northwind Labs People Team</b><small>2 Dec 2026</small></p>
+            <p class="subject">Your offer from Northwind Labs</p>
+            <p class="excerpt">Your base salary is €48,000 a year, office-based.</p>
+          </div>
+          <ul class="rows">
+            <li>DKIM signature <span class="pill pass">✓ Valid</span></li>
+            <li>Witnessed before the key fell <span class="pill fail">✕ Never</span></li>
+          </ul>
+          <p class="verdict fake">Rejected: forged with a broken key</p>
+        </article>
+
+        <article class="card front">
+          <div class="mail">
+            <p class="from"><b>Northwind Labs People Team</b><small>2 Dec 2026</small></p>
+            <p class="subject">Your offer from Northwind Labs</p>
+            <p class="excerpt">Your base salary is €84,000 a year, and the role is fully remote.</p>
+          </div>
+          <ul class="rows">
+            <li>DKIM signature <span class="pill pass">✓ Valid</span></li>
+            <li>
+              Witnessed before the key fell
+              <span class="pill sealed">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                2 Dec 2026
+              </span>
+            </li>
+          </ul>
+          <p class="verdict real">Authentic: witnessed before anyone could forge it</p>
+        </article>
+
+        <div class="stamp" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="15" fill="#b4462b" />
+            <circle cx="16" cy="16" r="12.6" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" />
+            <circle cx="16" cy="16" r="11.4" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".5" />
+            <path d="M10.5 22.5V15a5.5 5.5 0 0 1 11 0v7.5M8.5 22.5h15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
