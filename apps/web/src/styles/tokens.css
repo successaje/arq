@@ -1,29 +1,42 @@
 /*
  * Arq design tokens.
- * Personality: an evidence locker. Paper, ink, a wax seal. Calm, precise, archival.
- * One accent (seal) used sparingly; status colours always travel with an icon and words.
+ * Personality: an evidence locker. Paper, ink, a wax seal; at night, a vault lit by the seal.
+ * One accent (seal) used with intent; status colours always travel with an icon and words.
+ *
+ * Every colour is a light-dark() pair. Custom properties substitute unresolved, so
+ * light-dark() resolves where a token is USED: any element with `color-scheme: dark`
+ * (the .scheme-dark class) renders its whole subtree in the dark palette. That is how
+ * the landing page's night sections stay dark in light mode without a second set of tokens.
+ * The theme itself is `color-scheme` on :root: the system's by default, or [data-theme].
  */
 :root {
-  /* Colour: light */
-  --paper: #f6f4ef;
-  --surface: #fffefb;
-  --sunken: #eeebe4;
-  --line: #e1dcd1;
-  --line-strong: #cbc4b6;
-  --ink: #191713;
-  --ink-2: #4a463e;
-  --ink-3: #7a7468;
-  --seal: #b4462b;
-  --seal-soft: #f6e6df;
-  --pass: #1f6b43;
-  --pass-soft: #e3f0e8;
-  --warn: #8a5d00;
-  --warn-soft: #f6ecd4;
-  --fail: #b42318;
-  --fail-soft: #f8e3e0;
-  --focus: #2f5bd3;
-  --on-ink: #fffefb;
-  --overlay: rgb(25 23 19 / 0.38);
+  color-scheme: light dark;
+
+  /* Colour */
+  --paper: light-dark(#f6f4ef, #100f0d);
+  --surface: light-dark(#fffefb, #181714);
+  --surface-2: light-dark(#fbf9f4, #1e1c18);
+  --sunken: light-dark(#eeebe4, #0b0a08);
+  --line: light-dark(#e1dcd1, #2a2721);
+  --line-strong: light-dark(#cbc4b6, #3d3931);
+  --ink: light-dark(#191713, #efebe3);
+  --ink-2: light-dark(#4a463e, #c3beb2);
+  --ink-3: light-dark(#7a7468, #8f897d);
+  --seal: light-dark(#b4462b, #e8805f);
+  --seal-strong: light-dark(#933419, #f29a7c);
+  --seal-soft: light-dark(#f6e6df, #36201a);
+  --seal-glow: light-dark(rgb(180 70 43 / 0.18), rgb(232 128 95 / 0.22));
+  --pass: light-dark(#1f6b43, #5cbf8b);
+  --pass-soft: light-dark(#e3f0e8, #14261c);
+  --warn: light-dark(#8a5d00, #e2b04a);
+  --warn-soft: light-dark(#f6ecd4, #2c2411);
+  --fail: light-dark(#b42318, #f07a6f);
+  --fail-soft: light-dark(#f8e3e0, #321819);
+  --focus: light-dark(#2f5bd3, #8ea8ff);
+  --on-ink: light-dark(#fffefb, #100f0d);
+  --on-seal: light-dark(#fffaf6, #1a0d08);
+  --overlay: light-dark(rgb(25 23 19 / 0.4), rgb(0 0 0 / 0.66));
+  --glass: light-dark(rgb(246 244 239 / 0.72), rgb(16 15 13 / 0.68));
 
   /* Type */
   --font-display: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
@@ -36,10 +49,10 @@
   --text-lg: 1.0625rem; /* 17: reading body */
   --text-xl: 1.375rem; /* 22 */
   --text-2xl: 1.75rem; /* 28 */
-  --text-3xl: 2.25rem; /* 36 */
-  --text-4xl: clamp(2.5rem, 5.2vw, 4rem); /* hero */
+  --text-3xl: clamp(1.875rem, 3.4vw, 2.75rem); /* section titles */
+  --text-4xl: clamp(2.75rem, 6.4vw, 5.25rem); /* hero */
 
-  --leading-tight: 1.15;
+  --leading-tight: 1.08;
   --leading-snug: 1.35;
   --leading-body: 1.6;
 
@@ -56,56 +69,54 @@
   --s-16: 64px;
   --s-20: 80px;
   --s-24: 96px;
+  --s-32: 128px;
 
-  /* Shape: restrained */
-  --r-xs: 3px;
-  --r-sm: 6px;
-  --r-md: 10px;
+  /* Shape */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 0 rgb(25 23 19 / 0.04), 0 1px 2px rgb(25 23 19 / 0.06);
-  --shadow-2: 0 12px 32px -12px rgb(25 23 19 / 0.22), 0 2px 6px rgb(25 23 19 / 0.06);
+  --shadow-1: 0 1px 0 light-dark(rgb(25 23 19 / 0.04), rgb(0 0 0 / 0.3)), 0 1px 2px light-dark(rgb(25 23 19 / 0.06), rgb(0 0 0 / 0.3));
+  --shadow-2: 0 12px 32px -12px light-dark(rgb(25 23 19 / 0.22), rgb(0 0 0 / 0.7)), 0 2px 6px light-dark(rgb(25 23 19 / 0.06), rgb(0 0 0 / 0.3));
+  --shadow-3: 0 40px 80px -24px light-dark(rgb(25 23 19 / 0.28), rgb(0 0 0 / 0.75)), 0 8px 24px -8px light-dark(rgb(25 23 19 / 0.12), rgb(0 0 0 / 0.4));
+  --ring: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
 
   /* Layout */
   --w-read: 680px;
-  --w-app: 1080px;
-  --w-site: 1200px;
+  --w-app: 1120px;
+  --w-site: 1240px;
   --gutter: clamp(16px, 4vw, 32px);
-  --topbar-h: 60px;
+  --topbar-h: 64px;
   --tabbar-h: 64px;
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --t-fast: 120ms;
   --t-base: 200ms;
-  --t-enter: 320ms;
+  --t-enter: 420ms;
+  --t-slow: 700ms;
+}
 
+:root[data-theme="light"] {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #13120f;
-    --surface: #1b1a16;
-    --sunken: #100f0c;
-    --line: #2d2a24;
-    --line-strong: #3d3931;
-    --ink: #eeebe4;
-    --ink-2: #c3beb2;
-    --ink-3: #8f897d;
-    --seal: #e07a5f;
-    --seal-soft: #3a211a;
-    --pass: #5cbf8b;
-    --pass-soft: #16291e;
-    --warn: #e2b04a;
-    --warn-soft: #2e2512;
-    --fail: #f07a6f;
-    --fail-soft: #34191a;
-    --focus: #8ea8ff;
-    --on-ink: #13120f;
-    --overlay: rgb(0 0 0 / 0.6);
-    --shadow-1: 0 1px 0 rgb(0 0 0 / 0.3);
-    --shadow-2: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* A subtree that is always dark (the landing page's night sections). */
+.scheme-dark {
+  color-scheme: dark;
+  color: var(--ink);
+}
+
+.scheme-light {
+  color-scheme: light;
+  color: var(--ink);
 }
