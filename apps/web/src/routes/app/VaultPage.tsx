@@ -105,7 +105,7 @@ function List() {
             <section className={styles.remote} aria-labelledby="remote-title">
               <h2 id="remote-title">Witnessed on another device</h2>
               <p className="muted">
-                Your vault witnessed these, but their details live on the other device. Drop the email on the Witness page, or open
+                Your account witnessed these from another device or the command line, so their details aren't on this one. Drop the email on the Witness page, or open
                 its sealed copy, to restore them here.
               </p>
               <ul className={styles.list}>
