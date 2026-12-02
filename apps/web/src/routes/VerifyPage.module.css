@@ -152,3 +152,10 @@
     position: static;
   }
 }
+
+.demoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-5) 0 var(--s-2);
+}
