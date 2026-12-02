@@ -7,7 +7,11 @@
  *
  * The demo uses a public vault seed so anyone can recompute its commitments.
  */
-import { analyzeEmail, type AnalyzedEmail, commitmentFor, parseDkimKeyRecord, saltFor } from "@arq/core";
+// Deep imports keep the landing page free of the post-quantum KEM code the app routes need.
+import { commitmentFor } from "@arq/core/commitment";
+import { parseDkimKeyRecord } from "@arq/core/dkim";
+import { type AnalyzedEmail, analyzeEmail } from "@arq/core/evidence";
+import { saltFor } from "@arq/core/vault";
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { Hex } from "viem";
 import originalEml from "./northwind-offer.eml?raw";

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { config } from "../../lib/config";
-import { readWitness, type WitnessRecord } from "../../lib/chain";
+import type { WitnessRecord } from "../../lib/chain";
 import { formatDate } from "../../lib/format";
 import { Skeleton, Status } from "../../ui";
 import { analyzeDemo, type DemoCase } from "./demo";
@@ -37,6 +37,8 @@ export function ForgeryDemo({ compact }: { compact?: boolean }) {
       let witness: WitnessRecord | null = null;
       if (config.registry) {
         try {
+          // viem loads after first paint: the landing page renders without it.
+          const { readWitness } = await import("../../lib/chain");
           witness = await readWitness(original.commitment);
         } catch {
           witness = null;

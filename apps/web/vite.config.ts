@@ -37,10 +37,16 @@ export default defineConfig(({ mode }) => {
       target: "es2022",
       rollupOptions: {
         output: {
-          manualChunks: {
-            react: ["react", "react-dom", "react-router-dom"],
-            chain: ["viem"],
-            pq: ["@qorechain/qoreseal", "@qorechain/qoresign"],
+          // Name stable vendor chunks precisely. The post-quantum libraries are only
+          // reached from app routes, so first visits never download them. viem is
+          // left to tree-shaking: the landing page needs only its hash helpers.
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return undefined;
+            if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return "react";
+            if (/[\\/](@qorechain|@noble[\\/]post-quantum)[\\/]/.test(id)) return "pq";
+            // Classical primitives (hashes, Ed25519, base32) are needed by the landing demo too.
+            if (/[\\/](@noble[\\/](hashes|curves|ciphers)|@scure)[\\/]/.test(id)) return "crypto";
+            return undefined;
           },
         },
       },
