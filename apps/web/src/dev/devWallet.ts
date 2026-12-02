@@ -57,7 +57,7 @@ export async function installDevWallet(mnemonic: string): Promise<void> {
       capabilities: ["signArbitrary"],
       async enable() {},
       async getKey() {
-        return { name: "Dev wallet", bech32Address: acc.cosmos };
+        return { name: "Dev wallet", bech32Address: acc.cosmos, algo: "ethsecp256k1" };
       },
       async signArbitrary(chainId: string, signer: string, data: string | Uint8Array) {
         console.info("[arq dev wallet] signing statement", typeof data === "string" ? data.slice(0, 60) : "(bytes)");

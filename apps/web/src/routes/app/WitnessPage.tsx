@@ -12,7 +12,7 @@ import { SealingVisual } from "../../features/witness/SealingVisual";
 import { type Stage, STAGES, useWitnessFlow } from "../../features/witness/useWitnessFlow";
 import { explorerTx } from "../../lib/config";
 import { formatDateTime } from "../../lib/format";
-import { Button, Callout, Dropzone, Field, Input, LinkButton, Skeleton, type StepItem, Stepper, useToast, WaxSeal } from "../../ui";
+import { Button, Callout, Dropzone, ErrorCallout, Field, Input, LinkButton, Skeleton, type StepItem, Stepper, useToast, WaxSeal } from "../../ui";
 import styles from "./WitnessPage.module.css";
 
 const STAGE_COPY: Record<Stage, { title: string; detail: string }> = {
@@ -257,9 +257,8 @@ function Flow() {
           </div>
           <SealingVisual stage={phase.stage} failed={phase.kind === "failed"} subject={phase.email.summary.subject} />
           {phase.kind === "failed" && (
-            <Callout
-              kind={phase.error.code === "rejected" ? "info" : "error"}
-              title={phase.error.title}
+            <ErrorCallout
+              error={phase.error}
               action={
                 <>
                   {phase.error.code === "already-witnessed" ? (
@@ -281,9 +280,7 @@ function Flow() {
                   </Button>
                 </>
               }
-            >
-              {phase.error.detail}
-            </Callout>
+            />
           )}
           {busy && <p className={styles.hold}>Keep this tab open until it's recorded.</p>}
         </section>
