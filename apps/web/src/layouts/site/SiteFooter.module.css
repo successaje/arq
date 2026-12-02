@@ -1,0 +1,181 @@
+.footer {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 85% 110%, var(--seal-glow), transparent 70%),
+    var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.inner {
+  max-width: var(--w-site);
+  margin: 0 auto;
+  padding: var(--s-20) var(--gutter) var(--s-8);
+  display: grid;
+  gap: var(--s-16);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 2fr;
+  gap: var(--s-12);
+}
+
+.brand {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+}
+
+.tagline {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-top: var(--s-3);
+}
+
+.blurb {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  max-width: 36ch;
+}
+
+.chain {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.registry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+}
+
+.registry a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.registry a:hover {
+  color: var(--ink);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-8);
+}
+
+.col h2 {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--s-4);
+}
+
+.col ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.col a:hover {
+  color: var(--ink);
+}
+
+.ext {
+  opacity: 0.5;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+.col a:hover .ext {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.bottomRight {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.gh {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+
+.gh:hover {
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* The giant wordmark, cut by the page's edge. */
+.wordmark {
+  position: relative;
+  height: clamp(90px, 17vw, 240px);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wordmark span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(180px, 34vw, 480px);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 16%, transparent), transparent 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 960px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
+  .cols {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-8) var(--s-6);
+  }
+}
