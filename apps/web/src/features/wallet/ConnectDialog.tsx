@@ -6,8 +6,10 @@ import { Link } from "react-router-dom";
 import { encode } from "uqr";
 import { config, qorexDeepLink } from "../../lib/config";
 import { shortAddress } from "../../lib/format";
-import { Button, Callout, Dialog, LogoMark } from "../../ui";
+import type { FriendlyError } from "../../lib/errors";
+import { Button, Dialog, ErrorCallout, isSetupError, LogoMark } from "../../ui";
 import { Identicon } from "./Identicon";
+import { getQorex } from "./qorex";
 import { useWallet } from "./WalletProvider";
 import styles from "./ConnectDialog.module.css";
 
@@ -25,14 +27,47 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
   const started = useRef(false);
   const phone = useIsPhone();
 
-  const start = async () => {
-    setPhase("connecting");
+  // Keep the last problem on screen while a quiet re-check runs (connect clears it).
+  const lastError = useRef<FriendlyError>();
+  if (error) lastError.current = error;
+  const problem = error ?? lastError.current;
+
+  const start = async (quiet = false) => {
+    if (!quiet) setPhase("connecting");
     const acc = await connect();
     if (acc) {
       setPhase("done");
       setTimeout(onClose, 1200);
     } else setPhase("error");
   };
+
+  // Network and account fixes happen inside QoreX. Re-check when QoreX says something
+  // changed, or when the person comes back to this tab (the phone app sends no events).
+  const fixInQorex = open && phase === "error" && !!problem && (problem.code === "wrong-network" || problem.code === "evm-account" || problem.code === "account-mismatch");
+  useEffect(() => {
+    if (!fixInQorex) return;
+    const evm = getQorex()?.evm as unknown as { on?: (e: string, f: () => void) => void; removeListener?: (e: string, f: () => void) => void } | undefined;
+    let timer: number | undefined;
+    const recheck = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void start(true), 400);
+    };
+    const onVisible = () => document.visibilityState === "visible" && recheck();
+    evm?.on?.("chainChanged", recheck);
+    evm?.on?.("accountsChanged", recheck);
+    window.addEventListener("qorex_keystorechange", recheck);
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      evm?.removeListener?.("chainChanged", recheck);
+      evm?.removeListener?.("accountsChanged", recheck);
+      window.removeEventListener("qorex_keystorechange", recheck);
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixInQorex]);
 
   // Opening the dialog with QoreX present is the click that connects.
   useEffect(() => {
@@ -52,7 +87,8 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
   }, [open, status]);
 
   const missing = status === "missing";
-  const title = phase === "done" ? "You're connected" : missing ? "Connect QoreX" : "Connecting to QoreX";
+  const setup = phase === "error" && !!problem && isSetupError(problem.code);
+  const title = phase === "done" ? "You're connected" : missing ? "Connect QoreX" : setup ? "One step in QoreX" : "Connecting to QoreX";
 
   return (
     <Dialog open={open} onClose={onClose} title={title}>
@@ -85,7 +121,7 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
           </m.div>
         ) : (
           <m.div key="connecting" className={styles.connecting} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <div className={styles.handshake} data-state={phase} aria-hidden>
+            <div className={styles.handshake} data-state={setup ? "waiting" : phase} aria-hidden>
               <span className={`${styles.node} ${styles.arq}`}>
                 <LogoMark size={30} />
               </span>
@@ -96,14 +132,17 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
               </span>
               <span className={`${styles.node} ${styles.qx}`}>Q</span>
             </div>
-            {phase === "error" && error ? (
+            {phase === "error" && problem ? (
               <>
-                <Callout kind="error" title={error.title}>
-                  {error.detail}
-                </Callout>
+                <ErrorCallout error={problem} />
+                {fixInQorex && (
+                  <p className={styles.watching}>
+                    <span className={styles.watchDot} aria-hidden /> Arq carries on by itself once QoreX is ready.
+                  </p>
+                )}
                 <div className={styles.row}>
                   <Button onClick={() => void start()} iconLeft={<RotateCw size={15} aria-hidden />}>
-                    Try again
+                    {setup ? "Check again" : "Try again"}
                   </Button>
                   <Button variant="ghost" onClick={onClose}>
                     Not now

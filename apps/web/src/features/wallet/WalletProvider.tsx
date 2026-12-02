@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import type { Hex } from "viem";
 import { config } from "../../lib/config";
 import type { FriendlyError } from "../../lib/errors";
-import { evmFromBech32, getQorex, waitForQorex } from "./qorex";
+import { AccountMismatchError, EvmAccountRequiredError, evmFromBech32, getQorex, SignArbitraryUnsupportedError, waitForQorex, WrongNetworkError } from "./qorex";
 
 export type WalletStatus = "detecting" | "missing" | "disconnected" | "connecting" | "connected";
 
@@ -50,14 +50,20 @@ function remember(on: boolean) {
   }
 }
 
+/**
+ * QoreX must be on diana. eth_chainId is a read that never opens the wallet, so
+ * this runs before any approval. A site can leave Ethereum (a per-site switch in
+ * the extension) but can't move QoreX between mainnet and testnet: that refusal
+ * becomes WrongNetworkError, which the UI explains.
+ */
 async function ensureNetwork(): Promise<void> {
   const q = getQorex()!;
-  const current = (await q.evm.request({ method: "eth_chainId" })) as string;
-  if (current?.toLowerCase() === EVM_CHAIN_HEX) return;
+  const current = String(await q.evm.request({ method: "eth_chainId" })).toLowerCase();
+  if (current === EVM_CHAIN_HEX) return;
   try {
     await q.evm.request({ method: "wallet_switchEthereumChain", params: [{ chainId: EVM_CHAIN_HEX }] });
   } catch {
-    throw new Error("wrong network: QoreX is not on the QoreChain testnet");
+    throw new WrongNetworkError(current);
   }
 }
 
@@ -78,25 +84,26 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setStatus("connecting");
       setError(undefined);
       try {
+        await ensureNetwork();
         await q.native.enable(config.chainId);
         const key = await q.native.getKey(config.chainId);
+        // Witnesses are EVM transactions, which only coin-60 accounts can send.
+        if (key.algo === "secp256k1") throw new EvmAccountRequiredError();
+        const canSignArbitrary = q.native.capabilities ? q.native.capabilities.includes("signArbitrary") : typeof q.native.signArbitrary === "function";
+        if (!canSignArbitrary) throw new SignArbitraryUnsupportedError();
         const [evmAccount] = (await q.evm.request({ method: "eth_requestAccounts" })) as Hex[];
         const evm = evmFromBech32(key.bech32Address);
         if (!evmAccount || evmAccount.toLowerCase() !== evm.toLowerCase()) {
-          throw new Error("QoreX returned different accounts for its native and EVM providers. Select one account in QoreX and try again.");
+          // Older builds don't report algo: a coin-118 account shows up as two different addresses.
+          throw key.algo ? new AccountMismatchError() : new EvmAccountRequiredError();
         }
-        await ensureNetwork();
-        const acc: Account = {
-          native: key.bech32Address,
-          evm,
-          name: key.name,
-          canSignArbitrary: q.native.capabilities ? q.native.capabilities.includes("signArbitrary") : true,
-        };
+        const acc: Account = { native: key.bech32Address, evm, name: key.name, canSignArbitrary };
         setAccount(acc);
         setStatus("connected");
         remember(true);
         return acc;
       } catch (err) {
+        console.warn("[arq] QoreX connect failed", err);
         // Loaded on demand: the error mapping pulls in the registry ABI and viem's client.
         const { describeError } = await import("../../lib/errors");
         setError(describeError(err));

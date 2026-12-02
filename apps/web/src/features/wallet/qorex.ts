@@ -16,6 +16,8 @@ import { bytesToHex, type EIP1193Provider, getAddress, type Hex } from "viem";
 export interface QorexKey {
   name?: string;
   bech32Address: string;
+  /** "secp256k1" for a QoreChain (coin 118) account, "ethsecp256k1" for an Ethereum-style (coin 60) one. */
+  algo?: string;
 }
 
 export interface QorexNative {
@@ -56,6 +58,29 @@ export class SignArbitraryUnsupportedError extends Error {
   constructor() {
     super("Your QoreX version can't sign messages yet. Update QoreX (app 1.2.6 or extension 0.4.6 and later).");
     this.name = "SignArbitraryUnsupportedError";
+  }
+}
+
+/** QoreX is on another network. A site can't switch it: the user does, in QoreX. */
+export class WrongNetworkError extends Error {
+  constructor(current?: string) {
+    super(`wrong network: QoreX is on chain ${current ?? "unknown"}, not the QoreChain testnet`);
+    this.name = "WrongNetworkError";
+  }
+}
+
+/** Only Ethereum-style (coin 60) accounts can send on QoreChain's EVM lane, where the registry lives. */
+export class EvmAccountRequiredError extends Error {
+  constructor() {
+    super("The selected QoreX account uses the QoreChain (coin 118) key and cannot send on QoreChain's EVM lane.");
+    this.name = "EvmAccountRequiredError";
+  }
+}
+
+export class AccountMismatchError extends Error {
+  constructor() {
+    super("QoreX returned different accounts for its native and EVM providers.");
+    this.name = "AccountMismatchError";
   }
 }
 

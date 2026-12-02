@@ -305,3 +305,44 @@
     width: 80px;
   }
 }
+
+/* Waiting on a fix inside QoreX: the request sits halfway, not failed. */
+.handshake[data-state="waiting"] .wire,
+.handshake[data-state="waiting"] .packet {
+  animation: none;
+}
+
+.handshake[data-state="waiting"] .packet {
+  left: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 4px var(--warn-soft);
+}
+
+.watching {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.watchDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  animation: watch 1.6s var(--ease) infinite;
+}
+
+@keyframes watch {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watchDot {
+    animation: none;
+  }
+}
