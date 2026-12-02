@@ -1,0 +1,154 @@
+.page {
+  max-width: var(--w-site);
+  margin: 0 auto;
+  padding: clamp(var(--s-10), 6vw, var(--s-16)) var(--gutter) 0;
+  display: grid;
+  gap: var(--s-12);
+}
+
+.head {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 720px;
+}
+
+.eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--seal);
+}
+
+.head h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.lede {
+  font-size: var(--text-lg);
+  color: var(--ink-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(var(--s-8), 4vw, var(--s-12));
+  align-items: start;
+}
+
+.inputs {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.block {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.block h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--text-xs);
+}
+
+.linkLoaded {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.bad {
+  font-size: var(--text-sm);
+  color: var(--fail);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.file .mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--s-6));
+  display: grid;
+  gap: var(--s-4);
+}
+
+.waiting {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: var(--s-10) var(--s-8);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  color: var(--ink-3);
+}
+
+.loading {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-6);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.fine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(var(--s-8), 4vw, var(--s-12));
+  align-items: start;
+  padding-top: var(--s-10);
+  border-top: 1px solid var(--line-strong);
+}
+
+.demo h2 {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--s-3);
+}
+
+@media (max-width: 900px) {
+  .grid,
+  .demo {
+    grid-template-columns: 1fr;
+  }
+  .result {
+    position: static;
+  }
+}

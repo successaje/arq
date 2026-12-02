@@ -1,0 +1,204 @@
+import { DkimKeyNotFoundError, NoDkimSignatureError, parseDkimKeyRecord } from "@arq/core";
+import { CalendarClock, Link2, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ForgeryDemo } from "../features/demo/ForgeryDemo";
+import { parseProof, type ProofParams } from "../features/records/proof";
+import { checkEvidence, type EvidenceCheck } from "../features/verify/checkEvidence";
+import { VerdictPanel } from "../features/verify/VerdictPanel";
+import { EmailCard } from "../features/witness/EmailCard";
+import { config } from "../lib/config";
+import { Button, Callout, Dropzone, Field, Input, Skeleton, Status } from "../ui";
+import styles from "./VerifyPage.module.css";
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+type Run =
+  | { kind: "idle" }
+  | { kind: "checking" }
+  | { kind: "done"; check: EvidenceCheck; usedCarriedKey: boolean }
+  | { kind: "error"; title: string; detail: string };
+
+/**
+ * Public, no account, no server: the email and its proof link in, a verdict out.
+ * Everything runs in the visitor's browser against QoreChain's public RPC.
+ */
+export function VerifyPage() {
+  const [proof, setProof] = useState<ProofParams>(() => parseProof(window.location.hash));
+  const [proofText, setProofText] = useState("");
+  const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>();
+  const [cutoff, setCutoff] = useState(today());
+  const [run, setRun] = useState<Run>({ kind: "idle" });
+
+  const fromLink = !!proof.commitment;
+  const cutoffMs = useMemo(() => new Date(`${cutoff}T23:59:59`).getTime(), [cutoff]);
+
+  const check = useCallback(async () => {
+    if (!file || !proof.salt) return;
+    setRun({ kind: "checking" });
+    try {
+      const key = proof.keyRecord ? parseDkimKeyRecord(proof.keyRecord) : undefined;
+      const result = await checkEvidence(file.bytes, proof.salt, key);
+      if (proof.commitment && result.commitment.toLowerCase() !== proof.commitment.toLowerCase()) {
+        return setRun({
+          kind: "error",
+          title: "This proof link belongs to a different email",
+          detail: "The link's fingerprint doesn't match this email. Check that you have the right file, or ask the sender for the matching link.",
+        });
+      }
+      setRun({ kind: "done", check: result, usedCarriedKey: !!key });
+    } catch (err) {
+      setRun({
+        kind: "error",
+        ...(err instanceof NoDkimSignatureError
+          ? { title: "This email isn't signed", detail: err.message }
+          : err instanceof DkimKeyNotFoundError
+            ? { title: "The sender's key is no longer published", detail: "Ask for the full proof link: it carries the key as it was when witnessed, and QoreChain confirms it." }
+            : { title: "Couldn't check this email", detail: "The file may not be an email, or the network didn't answer. Try again." }),
+      });
+    }
+  }, [file, proof]);
+
+  useEffect(() => {
+    if (file && proof.salt) void check();
+  }, [file, proof, check]);
+
+  const reset = () => {
+    setFile(undefined);
+    setRun({ kind: "idle" });
+  };
+
+  return (
+    <div className={styles.page}>
+      <header className={`${styles.head} page-enter`}>
+        <p className={styles.eyebrow}>Public checker · no account needed</p>
+        <h1 className="display">Check a witnessed email</h1>
+        <p className={styles.lede}>
+          Was this exact email signed by its sender and witnessed before you stopped trusting RSA? Everything below runs in your
+          browser against QoreChain.
+        </p>
+      </header>
+
+      <div className={styles.grid}>
+        <section className={styles.inputs} aria-label="What to check">
+          <div className={styles.block}>
+            <h2>
+              <span className={styles.num}>1</span> The proof link
+            </h2>
+            {fromLink ? (
+              <div className={styles.linkLoaded}>
+                <Status tone="sealed">Proof link loaded</Status>
+                <span className="mono muted">{`${proof.commitment!.slice(0, 12)}…${proof.commitment!.slice(-6)}`}</span>
+                {proof.keyRecord && <span className="muted">· carries the sender's key</span>}
+              </div>
+            ) : (
+              <Field label="Paste the proof link (or just the salt)" hint="The person who witnessed the email can copy it from their Arq vault.">
+                {({ id, describedBy }) => (
+                  <Input
+                    id={id}
+                    aria-describedby={describedBy}
+                    mono
+                    placeholder="https://…/verify#c=0x…&s=0x…"
+                    value={proofText}
+                    onChange={(e) => {
+                      setProofText(e.target.value);
+                      setProof(parseProof(e.target.value));
+                    }}
+                  />
+                )}
+              </Field>
+            )}
+            {!fromLink && proofText && !proof.salt && <p className={styles.bad}>That doesn't look like an Arq proof link.</p>}
+          </div>
+
+          <div className={styles.block}>
+            <h2>
+              <span className={styles.num}>2</span> The email
+            </h2>
+            {file ? (
+              <div className={styles.file}>
+                <span className="mono">{file.name}</span>
+                <Button variant="ghost" size="sm" iconLeft={<RotateCcw size={14} aria-hidden />} onClick={reset}>
+                  Change
+                </Button>
+              </div>
+            ) : (
+              <Dropzone
+                accept=".eml,message/rfc822"
+                onFile={async (f) => setFile({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })}
+                title="Drop the .eml file"
+                hint="It never leaves your browser."
+              />
+            )}
+          </div>
+
+          <div className={styles.block}>
+            <h2>
+              <span className={styles.num}>3</span> Your cutoff
+            </h2>
+            <Field label="Trust only witnesses made on or before" hint="Pick the day you stopped trusting RSA signatures. Today is fine until then.">
+              {({ id, describedBy }) => (
+                <Input id={id} aria-describedby={describedBy} type="date" value={cutoff} max={today()} onChange={(e) => setCutoff(e.target.value || today())} />
+              )}
+            </Field>
+          </div>
+        </section>
+
+        <section className={styles.result} aria-label="Result" aria-live="polite">
+          {run.kind === "idle" && (
+            <div className={styles.waiting}>
+              <CalendarClock size={22} aria-hidden />
+              <p>
+                {!proof.salt && !file
+                  ? "Add the proof link and the email to see the verdict."
+                  : !proof.salt
+                    ? "Now add the proof link."
+                    : "Now add the email."}
+              </p>
+            </div>
+          )}
+          {run.kind === "checking" && (
+            <div className={styles.loading}>
+              <Skeleton height={64} />
+              <Skeleton height={14} width="70%" />
+              <Skeleton height={14} width="50%" />
+            </div>
+          )}
+          {run.kind === "error" && (
+            <Callout kind="error" title={run.title} action={<Button variant="secondary" onClick={reset}>Try another email</Button>}>
+              {run.detail}
+            </Callout>
+          )}
+          {run.kind === "done" && (
+            <>
+              <VerdictPanel check={run.check} cutoff={cutoffMs} />
+              <EmailCard email={run.check.email} />
+              {run.usedCarriedKey && run.check.keyMatches && (
+                <p className={styles.fine}>
+                  Checked with the sender's DKIM key carried in the proof link. QoreChain confirmed it's the key the witness recorded.
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+
+      <section className={styles.demo} aria-labelledby="demo-title">
+        <div>
+          <h2 id="demo-title" className="display">
+            No email to hand? Watch a forgery get caught.
+          </h2>
+          <p className="muted">
+            Two offers from the same company. Both carry a valid DKIM signature, because the forger has the company's key. Only one
+            was witnessed before that key fell.
+          </p>
+          {!config.registry && (
+            <p className={styles.fine}>
+              <Link2 size={13} aria-hidden /> This build isn't connected to a registry, so the witness lookup is unavailable.
+            </p>
+          )}
+        </div>
+        <ForgeryDemo compact />
+      </section>
+    </div>
+  );
+}

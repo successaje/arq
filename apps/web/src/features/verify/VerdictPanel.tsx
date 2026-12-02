@@ -39,7 +39,10 @@ const COPY: Record<Verdict, { title: string; text: string; tone: "pass" | "fail"
 
 export function VerdictPanel({ check, cutoff, witnessLabel }: { check: EvidenceCheck; cutoff: number; witnessLabel?: ReactNode }) {
   const v = verdictFor(check, cutoff);
-  const c = COPY[v];
+  const notConfigured = (check.chainError as Error | undefined)?.name === "RegistryNotConfiguredError";
+  const c = notConfigured
+    ? { title: "Witness lookup isn't available here", text: "This build of Arq isn't connected to a registry, so the witness can't be looked up. The email's own signature checks out.", tone: "neutral" as const }
+    : COPY[v];
   const w = check.witness;
   return (
     <section className={`${styles.panel} ${styles[c.tone]}`} aria-live="polite">
