@@ -25,6 +25,8 @@ export interface EvidenceRecord {
   emailDate?: string;
   dkimKeyHash: Hex;
   selectorHash: Hex;
+  /** The DKIM key record at witness time (public). Carried in proof links. */
+  dkimKeyRecord?: string;
   /** Witness block time, ms */
   witnessedAt: number;
   blockNumber: string;

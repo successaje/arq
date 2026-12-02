@@ -63,6 +63,7 @@ function Open() {
       emailDate: check.email.summary.date,
       dkimKeyHash: bundle.evidence.dkimKeyHash,
       selectorHash: bundle.evidence.selectorHash,
+      dkimKeyRecord: bundle.dkimKeyRecord,
       witnessedAt: Number(witness.timestamp) * 1000,
       blockNumber: witness.blockNumber.toString(),
       txHash: "0x",

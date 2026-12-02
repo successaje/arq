@@ -8,6 +8,7 @@ import { VaultPage } from "./routes/app/VaultPage";
 import { WitnessPage } from "./routes/app/WitnessPage";
 import { LandingPage } from "./routes/LandingPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
+import { VerifyPage } from "./routes/VerifyPage";
 
 export const router = createBrowserRouter(
   [
@@ -15,6 +16,7 @@ export const router = createBrowserRouter(
       element: <SiteLayout />,
       children: [
         { index: true, element: <LandingPage /> },
+        { path: "verify", element: <VerifyPage /> },
         { path: "*", element: <NotFoundPage /> },
       ],
     },
