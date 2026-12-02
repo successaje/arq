@@ -83,9 +83,10 @@ export function VerifyPage() {
 
   return (
     <div className={styles.page}>
+      <div className={styles.backdrop} aria-hidden />
       <header className={`${styles.head} page-enter`}>
-        <p className={styles.eyebrow}>Public checker · no account needed</p>
-        <h1 className="display">Check a witnessed email</h1>
+        <p className="eyebrow">Public checker · no account needed</p>
+        <h1 className={styles.title}>Check a witnessed email</h1>
         <p className={styles.lede}>
           Was this exact email signed by its sender and witnessed before you stopped trusting RSA? Everything below runs in your
           browser against QoreChain.
