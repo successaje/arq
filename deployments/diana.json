@@ -1,0 +1,11 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "ArqRegistry": {
+    "address": "0xe16cccd3e94e7932af8d016e30548eb2ed9d3b7f",
+    "deployTx": "0x79e2c77825304432dc5fd2810eb7b9a10e2675fecbd50d1fa327a6cfb893324c",
+    "blockNumber": "11123813",
+    "statementChainId": "qorechain-diana",
+    "compiler": "solc 0.8.28, optimizer 200 runs"
+  }
+}

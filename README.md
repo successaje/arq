@@ -38,9 +38,24 @@ Anyone can check the email later, with no account. They pick the date they stopp
 
 | Network | Contract | Address |
 | --- | --- | --- |
-| QoreChain diana testnet (EVM 9800) | `ArqRegistry` | See [`deployments/diana.json`](deployments/diana.json) |
+| QoreChain diana testnet (EVM 9800) | `ArqRegistry` | [`0xe16cccd3e94e7932af8d016e30548eb2ed9d3b7f`](https://explore.qore.network/address/0xe16cccd3e94e7932af8d016e30548eb2ed9d3b7f) |
 
-PQC precompiles are active on diana only; ArqRegistry refuses to run without them (`PrecompileInactive`).
+- **Deployed** at block 11123813 in tx [`0x79e2c778…893324c`](https://explore.qore.network/tx/0x79e2c77825304432dc5fd2810eb7b9a10e2675fecbd50d1fa327a6cfb893324c). Full record: [`deployments/diana.json`](deployments/diana.json).
+- **First witness (the public demo email)** at block 11123832 in tx [`0x8977577c…18e20b35`](https://explore.qore.network/tx/0x8977577c44c6f10ca7d13fcff98a4bcb6fb5939b99440da42e78e67418e20b35). QoreChain's `pqcVerify` checked a 4,627-byte ML-DSA-87 signature on chain; gas used was 460,772. Record: [`deployments/demo-witness.json`](deployments/demo-witness.json).
+
+Checked live on diana:
+
+| Case | Result |
+| --- | --- |
+| Original email + its proof link | `witnessed: true`, `keyMatches: true` |
+| Forgery signed with the same DKIM key | `witnessed: false` |
+| Witnessing the same email again | refused (`AlreadyWitnessed`) |
+| Valid classical transaction, bogus ML-DSA signature | reverts `BadSignature()` (`0x5cd5d233`) |
+| Account without a registered post-quantum key | reverts `PqcKeyNotUsable(address)` (`0x4496d274`) |
+
+Try it without an email of your own: open the [public checker](https://successaje.github.io/arq/verify) and press **Check the original** or **Check the forgery**.
+
+The PQC precompiles are active on diana only. ArqRegistry refuses to run without them (`PrecompileInactive`).
 
 ## Repository
 

@@ -1,0 +1,13 @@
+{
+  "subject": "Your offer from Northwind Labs",
+  "signedBy": "northwind-labs.example",
+  "commitment": "0x2aa2f88553602d92954b85e47c97f426aca42a174bc52536cb283bef365059b3",
+  "salt": "0x9ddd81b910c3fa9996ce7f763cc326f59c4ed51155bb508cdb0c3e11596ee0a1",
+  "statement": "arq-v1|registry=0xe16cccd3e94e7932af8d016e30548eb2ed9d3b7f|witness=0x0cb66f9bb7f5acf3aab10dd2544b60203bf739f6|commitment=0x2aa2f88553602d92954b85e47c97f426aca42a174bc52536cb283bef365059b3|dkimKey=0x788949187e8a2576a502556ba3f481be409f881404c7f674f133186097ef8610|selector=0x57fefaa04d59c3395d177bf8d6aa36ec7faad6c4c809c5741316392a2ba7de16|nonce=0",
+  "mldsaSignatureBytes": 4627,
+  "txHash": "0x8977577c44c6f10ca7d13fcff98a4bcb6fb5939b99440da42e78e67418e20b35",
+  "status": "success",
+  "blockNumber": "11123832",
+  "gasUsed": "460772",
+  "witnessedAt": "2026-12-02T03:17:22.000Z"
+}

@@ -1,6 +1,7 @@
 import { DkimKeyNotFoundError, NoDkimSignatureError, parseDkimKeyRecord } from "@arq/core";
 import { CalendarClock, Link2, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { analyzeDemo, DEMO_KEY, demoEmails } from "../features/demo/demo";
 import { ForgeryDemo } from "../features/demo/ForgeryDemo";
 import { parseProof, type ProofParams } from "../features/records/proof";
 import { checkEvidence, type EvidenceCheck } from "../features/verify/checkEvidence";
@@ -62,6 +63,19 @@ export function VerifyPage() {
     if (file && proof.salt) void check();
   }, [file, proof, check]);
 
+  /**
+   * Load the public demo as each party would present it: the original with its
+   * real proof link, or the forgery with a link built the same way (the forger can
+   * compute one, but nothing on chain matches it).
+   */
+  const loadDemo = async (which: "original" | "forged") => {
+    const demo = await analyzeDemo(which);
+    setProofText("");
+    setProof({ commitment: demo.commitment, salt: demo.salt, keyRecord: DEMO_KEY.raw });
+    setFile({ name: which === "original" ? "northwind-offer.eml" : "northwind-offer-forged.eml", bytes: demoEmails[which] });
+    document.getElementById("check-inputs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const reset = () => {
     setFile(undefined);
     setRun({ kind: "idle" });
@@ -79,7 +93,7 @@ export function VerifyPage() {
       </header>
 
       <div className={styles.grid}>
-        <section className={styles.inputs} aria-label="What to check">
+        <section className={styles.inputs} aria-label="What to check" id="check-inputs">
           <div className={styles.block}>
             <h2>
               <span className={styles.num}>1</span> The proof link
@@ -191,6 +205,15 @@ export function VerifyPage() {
             Two offers from the same company. Both carry a valid DKIM signature, because the forger has the company's key. Only one
             was witnessed before that key fell.
           </p>
+          <div className={styles.demoActions}>
+            <Button variant="secondary" onClick={() => void loadDemo("original")}>
+              Check the original
+            </Button>
+            <Button variant="secondary" onClick={() => void loadDemo("forged")}>
+              Check the forgery
+            </Button>
+          </div>
+          <p className={styles.fine}>Loads the email and its proof link into the checker above, exactly as a witness would send them.</p>
           {!config.registry && (
             <p className={styles.fine}>
               <Link2 size={13} aria-hidden /> This build isn't connected to a registry, so the witness lookup is unavailable.

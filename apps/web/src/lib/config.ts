@@ -16,9 +16,10 @@ export const config = {
   rest: str(env.VITE_QORE_REST_URL) ?? "https://api-testnet.qore.host",
   evmRpc: str(env.VITE_QORE_EVM_RPC_URL) ?? "https://evm-testnet.qore.host",
   explorer: str(env.VITE_QORE_EXPLORER_URL) ?? "https://explore.qore.network",
-  registry: str(env.VITE_ARQ_REGISTRY) as Hex | undefined,
+  /** ArqRegistry on diana (deployments/diana.json); override per build with VITE_ARQ_REGISTRY */
+  registry: (str(env.VITE_ARQ_REGISTRY) ?? "0xe16cccd3e94e7932af8d016e30548eb2ed9d3b7f") as Hex | undefined,
   /** Block the registry was deployed at: history queries start here */
-  registryFromBlock: BigInt(str(env.VITE_ARQ_REGISTRY_BLOCK) ?? "0"),
+  registryFromBlock: BigInt(str(env.VITE_ARQ_REGISTRY_BLOCK) ?? "11123813"),
   repoUrl: "https://github.com/successaje/arq",
   qorexUrl: "https://qorechain.io/qorex",
 };

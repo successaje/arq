@@ -16,7 +16,7 @@ describe("vault", () => {
   it("round-trips a recovery code, case- and dash-insensitively", () => {
     const seed = generateVaultSeed();
     const code = recoveryCodeFromSeed(seed);
-    expect(code).toMatch(/^ARQ1(-[0-9A-Z]{1,5})+$/);
+    expect(code).toMatch(/^ARQ1(-[0-9A-Z]{4}){14}$/);
     expect(seedFromRecoveryCode(code)).toEqual(seed);
     expect(seedFromRecoveryCode(code.toLowerCase().replace(/-/g, " "))).toEqual(seed);
   });
