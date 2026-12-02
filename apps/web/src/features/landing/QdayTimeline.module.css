@@ -407,6 +407,11 @@
   .crack {
     display: none;
   }
+  /* The letters span the full width here, so keep the seal inside the screen. */
+  .lSeal {
+    right: -2px;
+    bottom: -16px;
+  }
 }
 
 /* Alone at first, the original sits in the middle of the stage. */

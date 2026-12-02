@@ -21,4 +21,7 @@
 
 .main {
   min-width: 0;
+  /* Decorations that bleed to the screen edge must never widen the page.
+     clip, unlike hidden, keeps position: sticky working inside. */
+  overflow-x: clip;
 }
