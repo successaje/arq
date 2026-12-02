@@ -10,7 +10,7 @@ import { useWallet } from "../../features/wallet/WalletProvider";
 import { config, explorerAddress, explorerTx } from "../../lib/config";
 import { describeError, type FriendlyError } from "../../lib/errors";
 import { formatDate } from "../../lib/format";
-import { Button, Callout, Details, Dialog, Hash, Skeleton, Status, useToast } from "../../ui";
+import { Button, Callout, Details, Dialog, ErrorCallout, Hash, Skeleton, Status, useToast } from "../../ui";
 import styles from "./SettingsPage.module.css";
 
 const STAGE: Record<WriteStage, string> = {
@@ -88,9 +88,7 @@ function ReceiveSection() {
             </Callout>
           )}
           {error && (
-            <Callout kind="error" title={error.title}>
-              {error.detail}
-            </Callout>
+            <ErrorCallout error={error} />
           )}
           <div>
             <Button onClick={publish} loading={!!stage} loadingLabel={stage ? STAGE[stage] : undefined} iconLeft={<Inbox size={16} aria-hidden />}>

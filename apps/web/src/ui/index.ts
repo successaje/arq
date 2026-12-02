@@ -1,5 +1,6 @@
 export { Button, LinkButton, buttonClass } from "./Button";
 export { Callout } from "./Callout";
+export { ErrorCallout, isSetupError } from "./ErrorCallout";
 export { Dialog } from "./Dialog";
 export { Dropzone } from "./Dropzone";
 export { Field, Input, Textarea } from "./Field";

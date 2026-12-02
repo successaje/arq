@@ -6,7 +6,7 @@
  */
 import { Check, KeyRound, ShieldCheck, Wallet } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button, Callout, Field, Input, Skeleton, WaxSeal } from "../../ui";
+import { Button, Callout, ErrorCallout, Field, Input, Skeleton, WaxSeal } from "../../ui";
 import { RecoveryCode } from "../vault/RecoveryCode";
 import { useVault } from "../vault/VaultProvider";
 import { usePqcReadiness } from "../wallet/useReadiness";
@@ -46,9 +46,7 @@ function ConnectStep() {
           : "Connect the account you want your witnesses to belong to. Arq only asks QoreX to sign; it never sees your keys."}
       </p>
       {error && status !== "missing" && (
-        <Callout kind="error" title={error.title}>
-          {error.detail}
-        </Callout>
+        <ErrorCallout error={error} />
       )}
       <div className={styles.row}>
         <Button onClick={openConnect} loading={status === "connecting"} loadingLabel="Waiting for QoreX…" iconLeft={<Wallet size={16} aria-hidden />}>
