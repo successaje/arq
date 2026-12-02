@@ -114,7 +114,7 @@ pnpm arq check message.eml --salt 0x…
 
 ## Deploying the web app
 
-Every push to `main` builds and deploys to GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The registry address comes from the repository variables `ARQ_REGISTRY` and `ARQ_REGISTRY_BLOCK`. CI runs typechecks, core tests, `forge fmt --check`, contract tests and the build on every PR.
+Every push to `main` builds and deploys to GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The registry address comes from the repository variables `ARQ_REGISTRY` and `ARQ_REGISTRY_BLOCK`. CI runs typechecks, core and web tests, `forge fmt --check`, contract tests and the build on every PR.
 
 ## Licence
 
