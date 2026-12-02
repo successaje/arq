@@ -203,7 +203,7 @@ export function useWitnessFlow(account: Account | undefined, vault: Vault | null
     if (!account || !vault || phase.kind !== "review" || !phase.onChain) return;
     const { email, salt, commitment, onChain } = phase;
     const sealed = sealBundle(bundleFor(account, email, salt, commitment), [vault.keys]);
-    const txHash = await findWitnessTx(commitment).catch(() => undefined);
+    const txHash = await findWitnessTx(commitment, onChain.blockNumber).catch(() => undefined);
     const record = buildRecord({
       account,
       email,
