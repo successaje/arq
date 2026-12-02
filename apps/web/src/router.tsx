@@ -1,34 +1,32 @@
 import { createBrowserRouter } from "react-router-dom";
-import { AppLayout } from "./layouts/AppLayout";
 import { SiteLayout } from "./layouts/SiteLayout";
-import { OpenPage } from "./routes/app/OpenPage";
-import { RecordPage } from "./routes/app/RecordPage";
-import { SettingsPage } from "./routes/app/SettingsPage";
-import { VaultPage } from "./routes/app/VaultPage";
-import { WitnessPage } from "./routes/app/WitnessPage";
 import { LandingPage } from "./routes/LandingPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
-import { VerifyPage } from "./routes/VerifyPage";
 
+/**
+ * The landing page ships in the entry chunk. Everything else loads on demand:
+ * the app (wallet, vault, QoreSeal, QoreSign) and the public checker never
+ * slow down a first visit.
+ */
 export const router = createBrowserRouter(
   [
     {
       element: <SiteLayout />,
       children: [
         { index: true, element: <LandingPage /> },
-        { path: "verify", element: <VerifyPage /> },
+        { path: "verify", lazy: async () => ({ Component: (await import("./routes/VerifyPage")).VerifyPage }) },
         { path: "*", element: <NotFoundPage /> },
       ],
     },
     {
       path: "/app",
-      element: <AppLayout />,
+      lazy: async () => ({ Component: (await import("./layouts/AppLayout")).AppLayout }),
       children: [
-        { index: true, element: <VaultPage /> },
-        { path: "witness", element: <WitnessPage /> },
-        { path: "r/:commitment", element: <RecordPage /> },
-        { path: "open", element: <OpenPage /> },
-        { path: "settings", element: <SettingsPage /> },
+        { index: true, lazy: async () => ({ Component: (await import("./routes/app/VaultPage")).VaultPage }) },
+        { path: "witness", lazy: async () => ({ Component: (await import("./routes/app/WitnessPage")).WitnessPage }) },
+        { path: "r/:commitment", lazy: async () => ({ Component: (await import("./routes/app/RecordPage")).RecordPage }) },
+        { path: "open", lazy: async () => ({ Component: (await import("./routes/app/OpenPage")).OpenPage }) },
+        { path: "settings", lazy: async () => ({ Component: (await import("./routes/app/SettingsPage")).SettingsPage }) },
         { path: "*", element: <NotFoundPage /> },
       ],
     },
