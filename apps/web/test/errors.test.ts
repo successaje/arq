@@ -52,6 +52,19 @@ describe("describeError", () => {
     expect(describeError(new Error("HTTP request failed. Status: 429")).code).toBe("network");
   });
 
+  it("does not mistake words that merely contain 'rate', 'fetch' or '429' for network trouble", () => {
+    for (const message of [
+      "could not generate the ML-DSA-87 signature",
+      "separate statement kinds share one nonce",
+      "prefetched statement is stale",
+      "no account at 0x4291aa00",
+    ]) {
+      expect(describeError(new Error(message)).code, message).toBe("unknown");
+    }
+    expect(describeError(new Error("rate limit exceeded")).code).toBe("network");
+    expect(describeError(new Error("429 Too Many Requests")).code).toBe("network");
+  });
+
   it("never shows raw RPC text, even for errors it does not know", () => {
     const raw = "internal error: panic at 0xdeadbeef (stack: evm/keeper.go:412)";
     const friendly = describeError(new Error(raw));
