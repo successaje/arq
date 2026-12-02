@@ -1,10 +1,12 @@
 # Arq
 
+[![CI](https://github.com/successaje/arq/actions/workflows/ci.yml/badge.svg)](https://github.com/successaje/arq/actions/workflows/ci.yml) [![Deploy](https://github.com/successaje/arq/actions/workflows/pages.yml/badge.svg)](https://github.com/successaje/arq/actions/workflows/pages.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-ad4127)](LICENSE) [![Live on the diana testnet](https://img.shields.io/badge/live-arq--witness.vercel.app-1f6b43)](https://arq-witness.vercel.app)
+
 ![Arq: an original email witnessed and authentic, a forgery rejected](docs/brand/cover.png)
 
 **Evidence that outlives RSA.** Arq witnesses an email's DKIM signature with a post-quantum key on QoreChain, so the email still counts as evidence after quantum computers can forge the signatures email relies on.
 
-**Live app:** https://arq-witness.vercel.app · **Public checker:** https://arq-witness.vercel.app/verify · Mirror: https://successaje.github.io/arq/ · Built for Build Before Q-Day (QoreChain Developer Fest), Encrypted Apps track.
+**Live app:** https://arq-witness.vercel.app · **Public checker:** https://arq-witness.vercel.app/verify · **Demo video (2:51):** [watch](https://github.com/successaje/arq/releases/download/v1.0.0/arq-demo.mp4) · Mirror: https://successaje.github.io/arq/ · Built for Build Before Q-Day (QoreChain Developer Fest), Encrypted Apps track.
 
 ---
 
@@ -21,6 +23,12 @@ The only thing that survives is a record made **before** a key falls, by a key t
 3. **Keep the proof.** Only a salted fingerprint of the signature goes on chain. The email is sealed to your vault with **ML-KEM-1024**, so nobody can harvest it now and read it later.
 
 Anyone can check the email later, with no account. They pick the date they stopped trusting RSA, and Arq tells them whether the email was witnessed before then. A forgery made with a recovered key carries a signature nobody witnessed, so it fails.
+
+## See it working
+
+[![Arq demo video: a live witness on the diana testnet, then the public checker catches a forgery](docs/brand/demo-thumbnail.jpg)](https://github.com/successaje/arq/releases/download/v1.0.0/arq-demo.mp4)
+
+A 2:51 narrated walkthrough: why Q-Day breaks the evidence in every email, how Arq works, then a real witness on the diana testnet (block 11145263) and the public checker telling the original from a forgery signed with the same key.
 
 ## How QoreChain is used
 
@@ -44,6 +52,7 @@ Anyone can check the email later, with no account. They pick the date they stopp
 
 - **Deployed** at block 11123813 in tx [`0x79e2c778…893324c`](https://explore.qore.network/tx/0x79e2c77825304432dc5fd2810eb7b9a10e2675fecbd50d1fa327a6cfb893324c). Full record: [`deployments/diana.json`](deployments/diana.json).
 - **First witness (the public demo email)** at block 11123832 in tx [`0x8977577c…18e20b35`](https://explore.qore.network/tx/0x8977577c44c6f10ca7d13fcff98a4bcb6fb5939b99440da42e78e67418e20b35). QoreChain's `pqcVerify` checked a 4,627-byte ML-DSA-87 signature on chain; gas used was 460,772. Record: [`deployments/demo-witness.json`](deployments/demo-witness.json).
+- **Live witnesses from the demo video**, made in the app with sample emails from the fictional demo sender: block 11145263 in tx [`0xb6f7c88e…38e02f3f`](https://explore.qore.network/tx/0xb6f7c88e35bb879ce8c403b856edf7fd6e6ed513ab5880f779a702fc38e02f3f) (the one on camera) and block 11145176 in tx [`0x11ef33d6…fc007205`](https://explore.qore.network/tx/0x11ef33d6136497c09e8423ed46908911676bc9ce8bd704e998ac355ffc007205). Each is a fresh ML-DSA-87 signature verified on chain by `pqcVerify`.
 
 Checked live on diana:
 
