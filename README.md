@@ -1,5 +1,7 @@
 # Arq
 
+![Arq: an original email witnessed and authentic, a forgery rejected](docs/brand/cover.png)
+
 **Evidence that outlives RSA.** Arq witnesses an email's DKIM signature with a post-quantum key on QoreChain, so the email still counts as evidence after quantum computers can forge the signatures email relies on.
 
 **Live app:** https://successaje.github.io/arq/ · **Public checker:** https://successaje.github.io/arq/verify · Built for Build Before Q-Day (QoreChain Developer Fest), Encrypted Apps track.
