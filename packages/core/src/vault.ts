@@ -35,12 +35,12 @@ export function generateVaultSeed(): Uint8Array {
   return seed;
 }
 
-/** ARQ1-XXXXX-XXXXX-… : Crockford base32 of seed ‖ sha256(seed)[0..3]. */
+/** ARQ1-XXXX-XXXX-… (14 groups of 4): Crockford base32 of seed ‖ sha256(seed)[0..3]. */
 export function recoveryCodeFromSeed(seed: Uint8Array): string {
   if (seed.length !== SEED_LENGTH) throw new Error("vault seed must be 32 bytes");
   const payload = new Uint8Array([...seed, ...sha256(seed).subarray(0, CHECKSUM_LENGTH)]);
   const body = base32crockford.encode(payload);
-  return [RECOVERY_CODE_PREFIX, ...(body.match(/.{1,5}/g) ?? [])].join("-");
+  return [RECOVERY_CODE_PREFIX, ...(body.match(/.{1,4}/g) ?? [])].join("-");
 }
 
 export function seedFromRecoveryCode(code: string): Uint8Array {
