@@ -1,6 +1,7 @@
 import { DkimKeyNotFoundError, NoDkimSignatureError, parseDkimKeyRecord } from "@arq/core";
 import { CalendarClock, Link2, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { analyzeDemo, DEMO_KEY, demoEmails } from "../features/demo/demo";
 import { ForgeryDemo } from "../features/demo/ForgeryDemo";
 import { parseProof, type ProofParams } from "../features/records/proof";
@@ -24,11 +25,26 @@ type Run =
  * Everything runs in the visitor's browser against QoreChain's public RPC.
  */
 export function VerifyPage() {
+  const { hash } = useLocation();
   const [proof, setProof] = useState<ProofParams>(() => parseProof(window.location.hash));
   const [proofText, setProofText] = useState("");
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>();
   const [cutoff, setCutoff] = useState(today());
   const [run, setRun] = useState<Run>({ kind: "idle" });
+
+  /**
+   * Opening another proof link while the checker is showing (pasting it into the
+   * address bar, or following it from another page) changes only the fragment, so
+   * nothing reloads. Pick the new link up, and re-check a loaded email against it.
+   */
+  useEffect(() => {
+    const next = parseProof(hash);
+    if (!next.salt) return;
+    setProof((current) =>
+      current.commitment === next.commitment && current.salt === next.salt && current.keyRecord === next.keyRecord ? current : next,
+    );
+    setProofText("");
+  }, [hash]);
 
   const fromLink = !!proof.commitment;
   const cutoffMs = useMemo(() => new Date(`${cutoff}T23:59:59`).getTime(), [cutoff]);
