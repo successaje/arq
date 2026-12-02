@@ -23,7 +23,8 @@
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "arq:demo-fixtures": "tsx scripts/make-demo-fixtures.ts",
     "arq": "tsx scripts/arq.ts",
-    "arq:record-deployment": "tsx scripts/record-deployment.ts"
+    "arq:record-deployment": "tsx scripts/record-deployment.ts",
+    "deploy:testnet": "bash scripts/deploy-testnet.sh"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
