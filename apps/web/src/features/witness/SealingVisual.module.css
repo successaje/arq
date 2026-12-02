@@ -1,0 +1,166 @@
+.visual {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-4);
+  margin: 0;
+  padding: var(--s-8) var(--s-6);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(60% 50% at 50% 30%, var(--seal-glow), transparent 70%),
+    var(--surface);
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  width: 240px;
+  height: 270px;
+}
+
+.letter {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 150px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+}
+
+.from {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.subject {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.line {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.short {
+  width: 55%;
+}
+
+.sealWrap {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 132px;
+  height: 132px;
+  margin-left: -66px;
+  display: grid;
+  place-items: center;
+  transition: transform 900ms var(--ease-out);
+  animation: hover 2.6s var(--ease) infinite;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--seal);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 800ms var(--ease-out);
+}
+
+.seal {
+  filter: drop-shadow(0 16px 18px rgb(80 20 5 / 0.35));
+  transform: rotate(-12deg);
+}
+
+@keyframes hover {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+/* Waiting on the wallet: the seal breathes. */
+.visual[data-stage="signing"] .seal,
+.visual[data-stage="submitting"] .seal {
+  animation: breathe 1.6s var(--ease) infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: rotate(-12deg) scale(1.05);
+  }
+}
+
+/* On chain: the seal presses toward the letter and the ring spins. */
+.visual[data-stage="confirming"] .sealWrap {
+  transform: translateY(150px) scale(0.62);
+  animation: none;
+}
+
+.visual[data-stage="confirming"] .ring {
+  animation: spin 1.4s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+.visual[data-failed="true"] .sealWrap {
+  animation: shake 500ms var(--ease) 1;
+  filter: grayscale(0.9) opacity(0.6);
+}
+
+.visual[data-failed="true"] .arc {
+  stroke: var(--fail);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+
+.caption {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.visual[data-failed="true"] .caption {
+  color: var(--fail);
+}

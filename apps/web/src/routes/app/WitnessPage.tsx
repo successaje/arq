@@ -1,5 +1,5 @@
-import { ArrowRight, Download, Link2, Lock, Plus, RotateCcw, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Download, ExternalLink, Link2, Plus, RotateCcw, X } from "lucide-react";
+import { type CSSProperties, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RequireReady } from "../../features/onboarding/Setup";
 import { downloadSealed } from "../../features/records/download";
@@ -8,10 +8,11 @@ import { proofLink } from "../../features/records/proof";
 import { useVault } from "../../features/vault/VaultProvider";
 import { useWallet } from "../../features/wallet/WalletProvider";
 import { EmailCard } from "../../features/witness/EmailCard";
+import { SealingVisual } from "../../features/witness/SealingVisual";
 import { type Stage, STAGES, useWitnessFlow } from "../../features/witness/useWitnessFlow";
 import { explorerTx } from "../../lib/config";
 import { formatDateTime } from "../../lib/format";
-import { Button, Callout, Dropzone, Field, Input, LinkButton, Skeleton, type StepItem, Stepper, useToast } from "../../ui";
+import { Button, Callout, Dropzone, Field, Input, LinkButton, Skeleton, type StepItem, Stepper, useToast, WaxSeal } from "../../ui";
 import styles from "./WitnessPage.module.css";
 
 const STAGE_COPY: Record<Stage, { title: string; detail: string }> = {
@@ -135,18 +136,26 @@ function Flow() {
   if (phase.kind === "done") {
     const r = phase.record;
     return (
-      <section className={`${styles.done} page-enter`} aria-live="polite">
-        <span className={styles.seal} aria-hidden>
-          <Lock size={22} />
-        </span>
-        <p className={styles.kicker}>Witnessed {formatDateTime(r.witnessedAt)}</p>
+      <section className={styles.done} aria-live="polite">
+        <div className={styles.celebrate} aria-hidden>
+          {Array.from({ length: 14 }, (_, i) => (
+            <span key={i} className={styles.spark} style={{ "--a": `${(360 / 14) * i}deg`, "--d": `${(i % 3) * 60}ms` } as CSSProperties} />
+          ))}
+          <span className={styles.stamp}>
+            <WaxSeal size={124} />
+          </span>
+        </div>
+        <p className={styles.kicker}>
+          Witnessed {formatDateTime(r.witnessedAt)}
+          {r.blockNumber && Number(r.blockNumber) > 0 && <span className="mono"> · block #{Number(r.blockNumber).toLocaleString("en-US")}</span>}
+        </p>
         <h1 className="display">{r.subject}</h1>
         <p className={styles.doneText}>
           QoreChain checked your ML-DSA-87 signature and recorded this email's fingerprint. A copy is sealed to your vault
           {r.sharedWith.length > 0 ? ` and to ${r.sharedWith.length} other ${r.sharedWith.length === 1 ? "person" : "people"}` : ""}.
         </p>
         <div className={styles.actions}>
-          <LinkButton to={`/app/r/${r.commitment}`} iconRight={<ArrowRight size={16} aria-hidden />}>
+          <LinkButton to={`/app/r/${r.commitment}`} variant="seal" iconRight={<ArrowRight size={16} aria-hidden />}>
             View the record
           </LinkButton>
           <Button
@@ -168,7 +177,7 @@ function Flow() {
         </div>
         {/^0x[0-9a-f]{64}$/i.test(r.txHash) && (
           <a className={styles.tx} href={explorerTx(r.txHash)} target="_blank" rel="noreferrer">
-            Transaction on QoreChain
+            Transaction on QoreChain <ExternalLink size={13} aria-hidden />
           </a>
         )}
       </section>
@@ -233,7 +242,7 @@ function Flow() {
         <section className={styles.confirm}>
           <Recipients value={recipients} onChange={setRecipients} />
           <div className={styles.go}>
-            <Button size="lg" onClick={() => void witness(recipients)}>
+            <Button size="lg" variant="seal" className={styles.goBtn} onClick={() => void witness(recipients)}>
               Witness this email
             </Button>
             <p className="muted">Two approvals in QoreX: a statement, then a transaction.</p>
@@ -243,7 +252,10 @@ function Flow() {
 
       {(phase.kind === "witnessing" || phase.kind === "failed") && (
         <section className={styles.progress} aria-live="polite">
-          <Stepper label="Witnessing progress" steps={steps(phase.stage, phase.kind === "failed")} />
+          <div className={styles.progressSteps}>
+            <Stepper label="Witnessing progress" steps={steps(phase.stage, phase.kind === "failed")} />
+          </div>
+          <SealingVisual stage={phase.stage} failed={phase.kind === "failed"} subject={phase.email.summary.subject} />
           {phase.kind === "failed" && (
             <Callout
               kind={phase.error.code === "rejected" ? "info" : "error"}

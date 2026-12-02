@@ -1,21 +1,32 @@
 .zone {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: var(--s-2);
-  padding: clamp(var(--s-8), 6vw, var(--s-12)) var(--s-6);
+  padding: clamp(var(--s-10), 7vw, var(--s-16)) var(--s-6);
   border: 1.5px dashed var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
+    var(--surface);
   text-align: center;
   cursor: pointer;
   transition:
-    border-color var(--t-fast) var(--ease),
-    background-color var(--t-fast) var(--ease);
+    border-color var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease);
 }
 
 .zone:hover,
 .zone:focus-within {
-  border-color: var(--ink-2);
+  border-color: var(--seal);
+  box-shadow: 0 0 0 6px var(--seal-glow);
+}
+
+.zone:hover .icon {
+  transform: translateY(-3px);
+  color: var(--seal);
 }
 
 .zone:focus-within {
@@ -25,7 +36,10 @@
 
 .over {
   border-color: var(--seal);
+  border-style: solid;
   background: var(--seal-soft);
+  transform: scale(1.01);
+  box-shadow: 0 0 0 8px var(--seal-glow);
 }
 
 .busy {
@@ -36,12 +50,17 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--sunken);
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
   color: var(--ink-2);
-  margin-bottom: var(--s-1);
+  margin-bottom: var(--s-2);
+  transition:
+    transform var(--t-base) var(--ease-spring),
+    color var(--t-base) var(--ease);
 }
 
 .over .icon {
