@@ -1,13 +1,15 @@
 import { Github } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { config } from "../lib/config";
-import { LinkButton, Logo } from "../ui";
+import { LinkButton, Logo, NavigationProgress, useRouteFocus } from "../ui";
 import styles from "./SiteLayout.module.css";
 
 /** Public pages: the product story and the verifier. No wallet required anywhere here. */
 export function SiteLayout() {
+  useRouteFocus("main");
   return (
     <div className={styles.shell}>
+      <NavigationProgress />
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>
@@ -29,7 +31,7 @@ export function SiteLayout() {
           </LinkButton>
         </div>
       </header>
-      <main id="main" className={styles.main}>
+      <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
       <footer className={styles.footer}>

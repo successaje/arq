@@ -9,3 +9,4 @@ export { Status, type Tone } from "./Status";
 export { type StepItem, type StepState, Stepper } from "./Stepper";
 export { CopyButton, Details, EmptyState, Hash, Panel, Skeleton } from "./Surface";
 export { ToastProvider, useToast } from "./Toast";
+export { NavigationProgress, useRouteFocus } from "./RouteChrome";

@@ -5,7 +5,7 @@ import { config } from "../lib/config";
 import { shortAddress } from "../lib/format";
 import { VaultProvider } from "../features/vault/VaultProvider";
 import { useWallet, WalletProvider } from "../features/wallet/WalletProvider";
-import { Logo } from "../ui";
+import { Logo, NavigationProgress, useRouteFocus } from "../ui";
 import styles from "./AppLayout.module.css";
 
 const NAV: { to: string; label: string; icon: ReactNode; end?: boolean }[] = [
@@ -27,8 +27,10 @@ function AccountChip() {
 }
 
 function Shell() {
+  useRouteFocus("app-main");
   return (
     <div className={styles.shell}>
+      <NavigationProgress />
       <a href="#app-main" className={styles.skip}>
         Skip to content
       </a>
@@ -48,7 +50,7 @@ function Shell() {
           <AccountChip />
         </div>
       </header>
-      <main id="app-main" className={styles.main}>
+      <main id="app-main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
       <nav className={styles.tabbar} aria-label="App">
