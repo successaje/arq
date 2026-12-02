@@ -1,13 +1,17 @@
 import { DkimKeyNotFoundError, NoDkimSignatureError, parseDkimKeyRecord } from "@arq/core";
-import { CalendarClock, Link2, RotateCcw } from "lucide-react";
+import { CalendarClock, Download, Link2, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import type { Hex } from "viem";
 import { analyzeDemo, DEMO_KEY, demoEmails } from "../features/demo/demo";
 import { ForgeryDemo } from "../features/demo/ForgeryDemo";
-import { parseProof, type ProofParams } from "../features/records/proof";
+import { downloadText } from "../features/records/download";
+import { parseProof, type ProofParams, proofLink } from "../features/records/proof";
 import { checkEvidence, type EvidenceCheck } from "../features/verify/checkEvidence";
+import { reportFileName, verificationReport } from "../features/verify/report";
 import { VerdictPanel } from "../features/verify/VerdictPanel";
 import { EmailCard } from "../features/witness/EmailCard";
+import { findWitnessTx } from "../lib/chain";
 import { config } from "../lib/config";
 import { Button, Callout, Dropzone, Field, Input, Skeleton, Status } from "../ui";
 import styles from "./VerifyPage.module.css";
@@ -17,7 +21,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 type Run =
   | { kind: "idle" }
   | { kind: "checking" }
-  | { kind: "done"; check: EvidenceCheck; usedCarriedKey: boolean }
+  | { kind: "done"; check: EvidenceCheck; usedCarriedKey: boolean; checkedAt: Date }
   | { kind: "error"; title: string; detail: string };
 
 /**
@@ -32,6 +36,7 @@ export function VerifyPage() {
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>();
   const [cutoff, setCutoff] = useState(today());
   const [run, setRun] = useState<Run>({ kind: "idle" });
+  const [savingReport, setSavingReport] = useState(false);
 
   /**
    * Opening another proof link while the checker is showing (pasting it into the
@@ -63,7 +68,7 @@ export function VerifyPage() {
           detail: "The link's fingerprint doesn't match this email. Check that you have the right file, or ask the sender for the matching link.",
         });
       }
-      setRun({ kind: "done", check: result, usedCarriedKey: !!key });
+      setRun({ kind: "done", check: result, usedCarriedKey: !!key, checkedAt: new Date() });
     } catch (err) {
       setRun({
         kind: "error",
@@ -105,6 +110,37 @@ export function VerifyPage() {
     setRun({ kind: "idle" });
     // Otherwise a reload would bring the old link back from the fragment.
     if (window.location.hash) navigate({ hash: "" }, { replace: true });
+  };
+
+  /** A plain-text record of this check to keep with the email (built in the browser). */
+  const downloadReport = async (done: Extract<Run, { kind: "done" }>) => {
+    setSavingReport(true);
+    try {
+      let txHash: Hex | undefined;
+      if (done.check.witness?.found) {
+        // Best effort: without it the report still names the block and the registry.
+        txHash = await findWitnessTx(done.check.commitment, done.check.witness.blockNumber).catch(() => undefined);
+      }
+      const text = verificationReport({
+        check: done.check,
+        cutoffMs,
+        checkedAt: done.checkedAt,
+        usedCarriedKey: done.usedCarriedKey,
+        proofLink: proof.salt ? proofLink(done.check.commitment, proof.salt, proof.keyRecord) : undefined,
+        txHash,
+        network: {
+          label: config.networkLabel,
+          chainId: config.chainId,
+          evmChainId: config.evmChainId,
+          evmRpc: config.evmRpc,
+          explorer: config.explorer,
+          registry: config.registry,
+        },
+      });
+      downloadText(reportFileName(done.check, done.checkedAt), text, "text/plain;charset=utf-8");
+    } finally {
+      setSavingReport(false);
+    }
   };
 
   return (
@@ -220,6 +256,19 @@ export function VerifyPage() {
                   Checked with the sender's DKIM key carried in the proof link. QoreChain confirmed it's the key the witness recorded.
                 </p>
               )}
+              <div className={styles.report}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  iconLeft={<Download size={14} aria-hidden />}
+                  loading={savingReport}
+                  loadingLabel="Preparing the report…"
+                  onClick={() => void downloadReport(run)}
+                >
+                  Download the report
+                </Button>
+                <span className={styles.fine}>A plain-text record of this check, to keep with the email.</span>
+              </div>
             </>
           )}
         </section>

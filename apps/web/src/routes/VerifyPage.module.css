@@ -159,3 +159,10 @@
   gap: var(--s-2);
   margin: var(--s-5) 0 var(--s-2);
 }
+
+.report {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
