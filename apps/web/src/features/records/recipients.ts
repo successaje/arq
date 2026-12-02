@@ -9,7 +9,7 @@ import { vaultKeyHash } from "@arq/core";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
 import { bech32 } from "@scure/base";
 import { getAddress, type Hex, hexToBytes, isAddress } from "viem";
-import { publicClient, registryAbi, registryAddress } from "../../lib/chain";
+import { publicClient, registryAbi, registryAddress, scanRegistryHistory } from "../../lib/chain";
 import { config } from "../../lib/config";
 import { evmFromBech32 } from "../wallet/qorex";
 
@@ -56,14 +56,19 @@ async function fromArqVault(evm: Hex): Promise<Uint8Array | undefined> {
   const registry = registryAddress();
   const hash = await publicClient.readContract({ address: registry, abi: registryAbi, functionName: "vaultKeyHash", args: [evm] });
   if (/^0x0+$/.test(hash)) return undefined;
-  const logs = await publicClient.getContractEvents({
-    address: registry,
-    abi: registryAbi,
-    eventName: "VaultKeyPublished",
-    args: { account: evm, keyHash: hash },
-    fromBlock: config.registryFromBlock,
-  });
-  const key = logs.at(-1)?.args.mlkemPublicKey;
+  const logs = await scanRegistryHistory(
+    (fromBlock, toBlock) =>
+      publicClient.getContractEvents({
+        address: registry,
+        abi: registryAbi,
+        eventName: "VaultKeyPublished",
+        args: { account: evm, keyHash: hash },
+        fromBlock,
+        toBlock,
+      }),
+    { newestFirst: true, stopAtFirst: true },
+  );
+  const key = logs[0]?.args.mlkemPublicKey;
   if (!key) return undefined;
   const bytes = hexToBytes(key);
   return vaultKeyHash(bytes).toLowerCase() === hash.toLowerCase() ? bytes : undefined;

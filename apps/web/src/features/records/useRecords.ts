@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Hex } from "viem";
-import { publicClient, registryAbi } from "../../lib/chain";
+import { publicClient, registryAbi, scanRegistryHistory } from "../../lib/chain";
 import { config } from "../../lib/config";
 import { type EvidenceRecord, listRecords } from "./store";
 
@@ -25,13 +25,17 @@ export function useRecords(account?: Hex) {
     setRecords(local);
     if (!config.registry) return;
     try {
-      const logs = await publicClient.getContractEvents({
-        address: config.registry,
-        abi: registryAbi,
-        eventName: "Witnessed",
-        args: { witness: account },
-        fromBlock: config.registryFromBlock,
-      });
+      const registry = config.registry;
+      const logs = await scanRegistryHistory((fromBlock, toBlock) =>
+        publicClient.getContractEvents({
+          address: registry,
+          abi: registryAbi,
+          eventName: "Witnessed",
+          args: { witness: account },
+          fromBlock,
+          toBlock,
+        }),
+      );
       const known = new Set(local.map((r) => r.commitment.toLowerCase()));
       setRemote(
         logs

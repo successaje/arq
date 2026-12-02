@@ -4,6 +4,7 @@
  */
 import { createPublicClient, defineChain, type Hex, http, parseAbi } from "viem";
 import { config } from "./config";
+import { blockRanges, mapLimit } from "./rpc";
 
 export const qorechain = defineChain({
   id: config.evmChainId,
@@ -77,14 +78,44 @@ export async function readWitness(commitment: Hex): Promise<WitnessRecord> {
   };
 }
 
-/** The transaction that witnessed `commitment`, from the registry's event log. */
-export async function findWitnessTx(commitment: Hex): Promise<Hex | undefined> {
+/**
+ * Run a log query over the registry's whole history in RPC-sized block ranges
+ * (lib/rpc LOG_RANGE). Oldest first by default; `newestFirst` with `stopAtFirst`
+ * finds the latest matching event without scanning everything.
+ */
+export async function scanRegistryHistory<T>(
+  query: (fromBlock: bigint, toBlock: bigint) => Promise<T[]>,
+  { newestFirst = false, stopAtFirst = false, concurrency = 4 }: { newestFirst?: boolean; stopAtFirst?: boolean; concurrency?: number } = {},
+): Promise<T[]> {
+  const latest = await publicClient.getBlockNumber();
+  const ranges = blockRanges(config.registryFromBlock, latest);
+  if (newestFirst) ranges.reverse();
+  if (!stopAtFirst) {
+    const parts = await mapLimit(ranges, concurrency, ([from, to]) => query(from, to));
+    return parts.flatMap((p) => (newestFirst ? [...p].reverse() : p));
+  }
+  for (let i = 0; i < ranges.length; i += concurrency) {
+    const parts = await Promise.all(ranges.slice(i, i + concurrency).map(([from, to]) => query(from, to)));
+    const hit = parts.find((p) => p.length > 0);
+    if (hit) return newestFirst ? [...hit].reverse() : hit;
+  }
+  return [];
+}
+
+/**
+ * The transaction that witnessed `commitment`. The registry stores the block,
+ * so this is a single-block log query rather than a history scan.
+ */
+export async function findWitnessTx(commitment: Hex, atBlock?: bigint): Promise<Hex | undefined> {
+  const block = atBlock ?? (await readWitness(commitment)).blockNumber;
+  if (!block) return undefined;
   const logs = await publicClient.getContractEvents({
     address: registryAddress(),
     abi: registryAbi,
     eventName: "Witnessed",
     args: { commitment },
-    fromBlock: config.registryFromBlock,
+    fromBlock: block,
+    toBlock: block,
   });
   return logs[0]?.transactionHash ?? undefined;
 }
