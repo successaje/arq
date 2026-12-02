@@ -1,11 +1,11 @@
-import { Archive, ChevronRight, FilePlus2, Search, Users } from "lucide-react";
+import { ArrowRight, ChevronRight, FilePlus2, Fingerprint, Lock, Search, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { RequireReady } from "../../features/onboarding/Setup";
 import { useRecords } from "../../features/records/useRecords";
 import { useWallet } from "../../features/wallet/WalletProvider";
 import { formatDate, formatRelative } from "../../lib/format";
-import { Callout, EmptyState, LinkButton, Skeleton } from "../../ui";
+import { Callout, LinkButton, Reveal, Skeleton, WaxSeal } from "../../ui";
 import styles from "./VaultPage.module.css";
 
 function List() {
@@ -21,21 +21,42 @@ function List() {
 
   const total = (records?.length ?? 0) + remote.length;
 
+  const shared = records?.reduce((n, r) => n + r.sharedWith.length, 0) ?? 0;
+  const latest = records?.reduce<number | undefined>((m, r) => (m === undefined || r.witnessedAt > m ? r.witnessedAt : m), undefined);
+
   return (
-    <div className={`${styles.page} page-enter`}>
+    <div className={styles.page}>
       <header className={styles.head}>
         <div>
-          <h1 className="display">Your evidence</h1>
-          {records && total > 0 && (
-            <p className="muted">
-              {total} witnessed {total === 1 ? "email" : "emails"}
-            </p>
-          )}
+          <p className="eyebrow">Your vault</p>
+          <h1 className={styles.title}>Your evidence</h1>
+          <p className={styles.sub}>Every email here was witnessed under your ML-DSA-87 key. Its readable copy is sealed to you.</p>
         </div>
-        <LinkButton to="/app/witness" iconLeft={<FilePlus2 size={16} aria-hidden />}>
+        <LinkButton to="/app/witness" variant="seal" iconLeft={<FilePlus2 size={16} aria-hidden />} className={styles.cta}>
           Witness an email
         </LinkButton>
       </header>
+
+      <dl className={styles.stats}>
+        <div>
+          <dt>Witnessed</dt>
+          <dd className="tabular">{records ? total : <Skeleton width={40} height={30} />}</dd>
+        </div>
+        <div>
+          <dt>Sealed copies shared</dt>
+          <dd className="tabular">{records ? shared : <Skeleton width={40} height={30} />}</dd>
+        </div>
+        <div>
+          <dt>Latest witness</dt>
+          <dd>{records ? (latest ? formatRelative(latest) : remote.length ? "On another device" : "None yet") : <Skeleton width={90} height={30} />}</dd>
+        </div>
+        <div className={styles.vaultStat}>
+          <dt>Vault</dt>
+          <dd>
+            <Lock size={15} aria-hidden /> ML-KEM-1024
+          </dd>
+        </div>
+      </dl>
 
       {chainError && (
         <Callout kind="warn" title="Couldn't reach QoreChain" action={<button className={styles.textBtn} onClick={() => void refresh()}>Try again</button>}>
@@ -53,17 +74,20 @@ function List() {
           ))}
         </ul>
       ) : total === 0 ? (
-        <EmptyState
-          icon={<Archive size={22} aria-hidden />}
-          title="Nothing witnessed yet"
-          action={
-            <LinkButton to="/app/witness" variant="secondary">
-              Witness your first email
-            </LinkButton>
-          }
-        >
-          Start with an email that may matter later: an offer, a promise, an agreement. It takes under a minute.
-        </EmptyState>
+        <Reveal className={styles.empty}>
+          <div className={styles.emptyArt} aria-hidden>
+            <span className={styles.emptyLetter} />
+            <span className={styles.emptyLetter} />
+            <span className={styles.emptySeal}>
+              <WaxSeal size={72} />
+            </span>
+          </div>
+          <h2>Nothing witnessed yet</h2>
+          <p>Start with an email that may matter later: an offer, a promise, an agreement. It takes under a minute.</p>
+          <LinkButton to="/app/witness" iconRight={<ArrowRight size={16} aria-hidden />}>
+            Witness your first email
+          </LinkButton>
+        </Reveal>
       ) : (
         <>
           {records.length > 4 && (
@@ -78,6 +102,9 @@ function List() {
               {shown.map((r) => (
                 <li key={r.commitment}>
                   <Link to={`/app/r/${r.commitment}`} className={styles.row}>
+                    <span className={styles.avatar} style={{ background: domainColour(r.domain) }} aria-hidden>
+                      {r.domain.charAt(0).toUpperCase()}
+                    </span>
                     <div className={styles.main}>
                       <span className={styles.subject}>{r.subject}</span>
                       <span className={styles.meta}>
@@ -91,9 +118,15 @@ function List() {
                         )}
                       </span>
                     </div>
-                    <time className={styles.when} dateTime={new Date(r.witnessedAt).toISOString()} title={formatDate(r.witnessedAt)}>
-                      {formatRelative(r.witnessedAt)}
-                    </time>
+                    <span className={styles.badge}>
+                      <Fingerprint size={13} aria-hidden /> Witnessed
+                    </span>
+                    <span className={styles.when}>
+                      <time dateTime={new Date(r.witnessedAt).toISOString()} title={formatDate(r.witnessedAt)}>
+                        {formatRelative(r.witnessedAt)}
+                      </time>
+                      <span className="mono">#{Number(r.blockNumber).toLocaleString("en-US")}</span>
+                    </span>
                     <ChevronRight size={18} className={styles.chev} aria-hidden />
                   </Link>
                 </li>
@@ -112,10 +145,16 @@ function List() {
                 {remote.map((w) => (
                   <li key={w.commitment}>
                     <Link to={`/app/r/${w.commitment}`} className={styles.row}>
+                      <span className={`${styles.avatar} ${styles.avatarRemote}`} aria-hidden>
+                        <Fingerprint size={16} />
+                      </span>
                       <div className={styles.main}>
                         <span className={`${styles.subject} mono`}>{`${w.commitment.slice(0, 14)}…${w.commitment.slice(-6)}`}</span>
-                        <span className={styles.meta}>Block {w.blockNumber.toString()}</span>
+                        <span className={styles.meta}>Details on another device · drop the email to restore them</span>
                       </div>
+                      <span className={styles.when}>
+                        <span className="mono">#{Number(w.blockNumber).toLocaleString("en-US")}</span>
+                      </span>
                       <ChevronRight size={18} className={styles.chev} aria-hidden />
                     </Link>
                   </li>
@@ -127,6 +166,13 @@ function List() {
       )}
     </div>
   );
+}
+
+/** A stable, quiet colour per sending domain for its monogram. */
+function domainColour(domain: string): string {
+  let h = 0;
+  for (const c of domain) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `hsl(${h % 360} 32% 34%)`;
 }
 
 export function VaultPage() {
