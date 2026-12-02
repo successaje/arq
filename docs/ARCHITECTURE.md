@@ -13,7 +13,7 @@ Arq has no backend. A static web app (React, Vite), a shared TypeScript core, an
 │                                                          │        │  x/pqc KEM registry (REST, read only)    │
 │  packages/core  (@arq/core, also used by the CLI)        │        └──────────────────────────────────────────┘
 │   DKIM verify · commitments · statements · vault · seal  │
-└──────────────────────────────────────────────────────────┘   DNS-over-HTTPS (Cloudflare) for DKIM keys
+└──────────────────────────────────────────────────────────┘   DNS-over-HTTPS (Cloudflare, then Google) for DKIM keys
 ```
 
 ## Packages
@@ -29,7 +29,7 @@ Arq has no backend. A static web app (React, Vite), a shared TypeScript core, an
 
 1. **Parse and verify DKIM** (`@arq/core` `analyzeEmail`).
    - Pick the signature aligned with `From:`.
-   - Fetch `<selector>._domainkey.<domain>` over DNS-over-HTTPS.
+   - Fetch `<selector>._domainkey.<domain>` over DNS-over-HTTPS: Cloudflare first, then Google if Cloudflare can't answer (unreachable, HTTP error, SERVFAIL). NXDOMAIN, or a record without `p=`, is final.
    - Canonicalise per RFC 6376 and verify with WebCrypto (RSA) or noble (Ed25519).
 2. **Derive the salt from the vault**: `HMAC(HKDF(seed, "arq-salt-v1"), sha256(b=))`. The same email always gets the same salt from the same vault, so proofs can be re-derived and duplicates are detected.
 3. **Commitment**: `keccak256("arq-commit-v1" ‖ salt ‖ sha256(b=))`. This commits to the DKIM *signature*: it is stable across re-exports, and a forgery needs a new one.

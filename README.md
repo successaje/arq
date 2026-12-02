@@ -20,7 +20,7 @@ The only thing that survives is a record made **before** a key falls, by a key t
 2. **Approve in QoreX.** Your account signs a short statement with its **ML-DSA-87** key, and QoreChain's `pqcVerify` precompile checks it on chain before anything is recorded.
 3. **Keep the proof.** Only a salted fingerprint of the signature goes on chain. The email is sealed to your vault with **ML-KEM-1024**, so nobody can harvest it now and read it later.
 
-Anyone can check the email later, with no account. They pick the date they stopped trusting RSA, and Arq tells them whether the email was witnessed before then. A forgery made with a recovered key carries a signature nobody witnessed, so it fails.
+Anyone can check the email later, with no account. They pick the date they stopped trusting RSA, and Arq tells them whether the email was witnessed before then. A forgery made with a recovered key carries a signature nobody witnessed, so it fails. They can download a plain-text report of the check to keep with the email.
 
 ## How QoreChain is used
 
@@ -57,19 +57,21 @@ Checked live on diana:
 
 Try it without an email of your own: open the [public checker](https://successaje.github.io/arq/verify) and press **Check the original** or **Check the forgery**.
 
+Check every row yourself with `cast` and the public RPC, no account needed: [docs/VERIFY_ON_CHAIN.md](docs/VERIFY_ON_CHAIN.md) walks through the witness record, the `pqcKeyStatus` answer for the witness account, the 4,627-byte ML-DSA-87 signature in the transaction, the ML-KEM-1024 vault key bound by ML-DSA-87, and the reverts.
+
 The PQC precompiles are active on diana only. ArqRegistry refuses to run without them (`PrecompileInactive`).
 
 ## Repository
 
 ```
 contracts/          ArqRegistry + ArqStatements (Solidity 0.8.28, Foundry), 22 tests
-packages/core/      @arq/core: DKIM verification, commitments, statements, vault, sealing (27 tests)
-apps/web/           The product (React + Vite): landing, public checker, vault, witness, records
+packages/core/      @arq/core: DKIM verification, commitments, statements, vault, sealing (49 tests)
+apps/web/           The product (React + Vite): landing, public checker, vault, witness, records (38 tests)
 scripts/            arq CLI, demo fixtures, deployment recorder
-docs/               product model, architecture, threat model, audit notes, roadmap, AI usage
+docs/               product model, architecture, threat model, audit notes, on-chain checks, roadmap, AI usage
 ```
 
-Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/VERIFY_ON_CHAIN.md](docs/VERIFY_ON_CHAIN.md)
 
 ## Run it locally
 
@@ -81,7 +83,8 @@ pnpm dev                       # http://localhost:5173
 ```
 
 ```sh
-pnpm --filter @arq/core test   # 27 tests: DKIM vs mailauth, vault, sealing, statements
+pnpm --filter @arq/core test   # 49 tests: DKIM vs mailauth, derivations vs Node's crypto, DNS fallback, vault, sealing, statements
+pnpm --filter web test         # 38 tests: proof links, verdicts, reports, errors, the demo vs the diana witness
 cd contracts && pnpm forge-std && forge test   # 22 tests
 pnpm typecheck
 ```
@@ -114,7 +117,7 @@ pnpm arq check message.eml --salt 0x…
 
 ## Deploying the web app
 
-Every push to `main` builds and deploys to GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The registry address comes from the repository variables `ARQ_REGISTRY` and `ARQ_REGISTRY_BLOCK`. CI runs typechecks, core tests, `forge fmt --check`, contract tests and the build on every PR.
+Every push to `main` builds and deploys to GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The registry address comes from the repository variables `ARQ_REGISTRY` and `ARQ_REGISTRY_BLOCK`. CI runs typechecks, core and web tests, `forge fmt --check`, contract tests and the build on every PR.
 
 ## Licence
 

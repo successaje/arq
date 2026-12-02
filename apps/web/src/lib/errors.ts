@@ -80,7 +80,8 @@ export function describeError(err: unknown): FriendlyError {
   if (/chain ?id|wrong network|unsupported chain|chain mismatch/i.test(msg)) {
     return { code: "wrong-network", retry: true, title: "QoreX is on a different network", detail: "Switch QoreX to the QoreChain testnet (diana), then try again." };
   }
-  if (/fetch|network|timeout|timed out|HTTP request failed|Failed to fetch|429|rate/i.test(msg)) {
+  // Whole words only: "generate", "separate" or an address containing 429 are not network trouble.
+  if (/\bfetch\b|network|timeout|timed out|HTTP request failed|\b429\b|too many requests|rate.?limit/i.test(msg)) {
     return { code: "network", retry: true, title: "QoreChain didn't answer", detail: "The network may be busy or your connection dropped. Your data is safe; try again in a moment." };
   }
   return { code: "unknown", retry: true, title: "Something went wrong", detail: "Nothing was lost. Try again, and if it keeps happening, reload the page." };
