@@ -10,3 +10,7 @@ export { type StepItem, type StepState, Stepper } from "./Stepper";
 export { CopyButton, Details, EmptyState, Hash, Panel, Skeleton } from "./Surface";
 export { ToastProvider, useToast } from "./Toast";
 export { NavigationProgress, useRouteFocus } from "./RouteChrome";
+export { MotionProvider } from "./MotionProvider";
+export { Reveal } from "./Reveal";
+export { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
+export { WaxSeal } from "./WaxSeal";

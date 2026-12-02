@@ -22,7 +22,12 @@ export const config = {
   registryFromBlock: BigInt(str(env.VITE_ARQ_REGISTRY_BLOCK) ?? "11123813"),
   repoUrl: "https://github.com/successaje/arq",
   qorexUrl: "https://qorechain.io/qorex",
+  qorechainUrl: "https://qorechain.io",
+  hackathonUrl: "https://build.qorechain.io",
 };
+
+/** A file or heading in the repository (docs live next to the code). */
+export const repoDoc = (path: string) => `${config.repoUrl}/blob/main/${path}`;
 
 export const explorerTx = (hash: string) => `${config.explorer}/tx/${hash}`;
 export const explorerAddress = (address: string) => `${config.explorer}/address/${address}`;

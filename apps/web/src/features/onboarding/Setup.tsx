@@ -4,13 +4,13 @@
  *   2. The account's ML-DSA-87 key registered with proof of possession
  *   3. A vault on this device, with its recovery code saved
  */
-import { Check, ExternalLink, KeyRound, ShieldCheck, Smartphone, Wallet } from "lucide-react";
+import { Check, KeyRound, ShieldCheck, Wallet } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { config, qorexDeepLink } from "../../lib/config";
-import { Button, Callout, Field, Input, LinkButton, Skeleton } from "../../ui";
+import { Button, Callout, Field, Input, Skeleton, WaxSeal } from "../../ui";
 import { RecoveryCode } from "../vault/RecoveryCode";
 import { useVault } from "../vault/VaultProvider";
 import { usePqcReadiness } from "../wallet/useReadiness";
+import { useConnectUi } from "../wallet/ConnectProvider";
 import { useWallet } from "../wallet/WalletProvider";
 import styles from "./Setup.module.css";
 
@@ -35,30 +35,24 @@ function Step({ n, title, status, icon, children }: { n: number; title: string; 
 }
 
 function ConnectStep() {
-  const { status, error, connect } = useWallet();
+  const { status, error } = useWallet();
+  const { openConnect } = useConnectUi();
   if (status === "detecting") return <Skeleton height={40} width={180} />;
-  if (status === "missing") {
-    return (
-      <>
-        <p>Arq signs with QoreX, QoreChain's wallet. It isn't available in this browser.</p>
-        <div className={styles.row}>
-          <LinkButton to={config.qorexUrl} iconRight={<ExternalLink size={16} aria-hidden />}>
-            Get QoreX
-          </LinkButton>
-          <a className={styles.alt} href={qorexDeepLink(window.location.href)}>
-            <Smartphone size={16} aria-hidden /> On your phone? Open Arq in the QoreX app
-          </a>
-        </div>
-      </>
-    );
-  }
   return (
     <>
-      <p>Connect the account you want your witnesses to belong to. Arq only asks QoreX to sign; it never sees your keys.</p>
-      {error && <Callout kind="error" title={error.title}>{error.detail}</Callout>}
+      <p>
+        {status === "missing"
+          ? "Arq signs with QoreX, QoreChain's wallet. It isn't in this browser yet: install it, or open Arq in the QoreX phone app."
+          : "Connect the account you want your witnesses to belong to. Arq only asks QoreX to sign; it never sees your keys."}
+      </p>
+      {error && status !== "missing" && (
+        <Callout kind="error" title={error.title}>
+          {error.detail}
+        </Callout>
+      )}
       <div className={styles.row}>
-        <Button onClick={() => void connect()} loading={status === "connecting"} loadingLabel="Waiting for QoreX…" iconLeft={<Wallet size={16} aria-hidden />}>
-          Connect QoreX
+        <Button onClick={openConnect} loading={status === "connecting"} loadingLabel="Waiting for QoreX…" iconLeft={<Wallet size={16} aria-hidden />}>
+          {status === "missing" ? "Get set up with QoreX" : "Connect QoreX"}
         </Button>
       </div>
     </>
@@ -201,18 +195,25 @@ export function RequireReady({ intro, children }: { intro: ReactNode; children: 
   const p = useSetupProgress();
   if (p.ready) return <>{children}</>;
   const st = (done: boolean, prevDone: boolean): StepStatus => (done ? "done" : prevDone ? "current" : "todo");
+  const doneCount = [p.connected, p.keyReady, p.vaultReady].filter(Boolean).length;
   return (
-    <section className={`${styles.setup} page-enter`} aria-labelledby="setup-title">
+    <section className={styles.setup} aria-labelledby="setup-title">
       <div className={styles.head}>
-        <span className={styles.badge} aria-hidden>
-          <ShieldCheck size={20} />
+        <span className={styles.seal} aria-hidden>
+          <WaxSeal size={68} />
         </span>
         <div>
-          <h1 id="setup-title" className="display">
+          <p className="eyebrow">
+            Step {Math.min(3, doneCount + 1)} of 3
+          </p>
+          <h1 id="setup-title" className={styles.title}>
             Set up Arq
           </h1>
           <p className="muted">{intro}</p>
         </div>
+      </div>
+      <div className={styles.progress} aria-hidden>
+        <span style={{ transform: `scaleX(${doneCount / 3})` }} />
       </div>
       <ol className={styles.steps}>
         <Step n={1} title="Connect QoreX" status={st(p.connected, true)} icon={<Wallet size={16} />}>

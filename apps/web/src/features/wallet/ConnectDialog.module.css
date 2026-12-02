@@ -1,0 +1,307 @@
+.lede {
+  color: var(--ink-2);
+}
+
+.options {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.compact {
+  padding: var(--s-3) var(--s-4);
+}
+
+.optIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.optBody {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+
+.optBody b {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.optBody > span {
+  color: var(--ink-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-top: var(--s-2);
+}
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.linkBtn:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--seal));
+}
+
+.textBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.textBtn:hover {
+  color: var(--ink);
+}
+
+.qr {
+  position: relative;
+  width: 132px;
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: #fff;
+  color: #15130f;
+  box-shadow: var(--shadow-1);
+}
+
+.qrMark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.qrMark svg {
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fff;
+}
+
+.skip {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  text-align: center;
+  padding-top: var(--s-1);
+}
+
+.skip a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ---- Connecting ---- */
+
+.connecting {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.handshake {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: var(--s-6) 0 var(--s-2);
+}
+
+.node {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+}
+
+.qx {
+  background: linear-gradient(135deg, #3b4bd8, #7a3fd1);
+  border-color: transparent;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.wire {
+  position: relative;
+  width: 120px;
+  height: 2px;
+  background-image: linear-gradient(90deg, var(--line-strong) 50%, transparent 50%);
+  background-size: 8px 2px;
+  animation: wire 900ms linear infinite;
+}
+
+.packet {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: var(--seal);
+  color: var(--on-seal);
+  box-shadow: 0 0 0 4px var(--seal-glow);
+  animation: packet 1.8s var(--ease) infinite alternate;
+}
+
+.handshake[data-state="error"] .wire,
+.handshake[data-state="error"] .packet {
+  animation: none;
+}
+
+.handshake[data-state="error"] .packet {
+  left: 50%;
+  background: var(--fail);
+  box-shadow: 0 0 0 4px var(--fail-soft);
+}
+
+@keyframes wire {
+  to {
+    background-position: 16px 0;
+  }
+}
+
+@keyframes packet {
+  from {
+    left: 4%;
+  }
+  to {
+    left: 96%;
+  }
+}
+
+.ask {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.scope {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: var(--s-4);
+  list-style: none;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.scope li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scope svg {
+  color: var(--pass);
+  flex: none;
+}
+
+.never svg {
+  color: var(--seal);
+}
+
+/* ---- Done ---- */
+
+.done {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) 0 var(--s-2);
+  text-align: center;
+}
+
+.tick {
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tick circle {
+  stroke: var(--pass);
+  stroke-width: 2.5;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: draw 600ms var(--ease-out) forwards;
+}
+
+.tick path {
+  stroke: var(--pass);
+  stroke-width: 3.5;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: draw 400ms var(--ease-out) 450ms forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.acct {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 560px) {
+  .option {
+    grid-template-columns: auto 1fr;
+  }
+  .qr {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .wire {
+    width: 80px;
+  }
+}
