@@ -1,7 +1,7 @@
 import { DkimKeyNotFoundError, NoDkimSignatureError, parseDkimKeyRecord } from "@arq/core";
 import { CalendarClock, Link2, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { analyzeDemo, DEMO_KEY, demoEmails } from "../features/demo/demo";
 import { ForgeryDemo } from "../features/demo/ForgeryDemo";
 import { parseProof, type ProofParams } from "../features/records/proof";
@@ -26,6 +26,7 @@ type Run =
  */
 export function VerifyPage() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const [proof, setProof] = useState<ProofParams>(() => parseProof(window.location.hash));
   const [proofText, setProofText] = useState("");
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array }>();
@@ -97,6 +98,15 @@ export function VerifyPage() {
     setRun({ kind: "idle" });
   };
 
+  /** Drop the loaded proof link (from the URL or the demo) so another can be pasted. */
+  const clearProof = () => {
+    setProof({});
+    setProofText("");
+    setRun({ kind: "idle" });
+    // Otherwise a reload would bring the old link back from the fragment.
+    if (window.location.hash) navigate({ hash: "" }, { replace: true });
+  };
+
   return (
     <div className={styles.page}>
       <header className={`${styles.head} page-enter`}>
@@ -119,6 +129,9 @@ export function VerifyPage() {
                 <Status tone="sealed">Proof link loaded</Status>
                 <span className="mono muted">{`${proof.commitment!.slice(0, 12)}…${proof.commitment!.slice(-6)}`}</span>
                 {proof.keyRecord && <span className="muted">· carries the sender's key</span>}
+                <Button variant="ghost" size="sm" iconLeft={<RotateCcw size={14} aria-hidden />} onClick={clearProof}>
+                  Use another link
+                </Button>
               </div>
             ) : (
               <Field label="Paste the proof link (or just the salt)" hint="The person who witnessed the email can copy it from their Arq vault.">
