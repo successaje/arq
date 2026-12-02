@@ -66,10 +66,11 @@ contracts/          ArqRegistry + ArqStatements (Solidity 0.8.28, Foundry), 22 t
 packages/core/      @arq/core: DKIM verification, commitments, statements, vault, sealing (27 tests)
 apps/web/           The product (React + Vite): landing, public checker, vault, witness, records
 scripts/            arq CLI, demo fixtures, deployment recorder
-docs/               product model, architecture, threat model, audit notes, roadmap, AI usage
+docs/               product model, architecture, threat model, audit notes, roadmap
+AI_USAGE.md         how AI was used to build Arq, and what people decided
 ```
 
-Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [AI_USAGE.md](AI_USAGE.md)
 
 ## Run it locally
 
@@ -118,4 +119,4 @@ Every push to `main` builds and deploys to GitHub Pages ([`.github/workflows/pag
 
 ## Licence
 
-MIT. Scaffolded from `create-qorechain-dapp` 0.14.0 (`foundry` and `fullstack-web` templates). Uses `@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, viem, noble, postal-mime, idb and lucide; `mailauth` in tests only.
+MIT. Scaffolded from `create-qorechain-dapp` 0.14.0 (`foundry` and `fullstack-web` templates). Uses `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoresign`, `@qorechain/qoreseal`, viem, noble, postal-mime, idb, React, React Router, Motion, uqr (QR codes), lucide and Vite; Foundry and forge-std for the contracts; `mailauth` in tests only. Fonts: Newsreader, IBM Plex Sans and IBM Plex Mono via Fontsource (SIL Open Font License).
