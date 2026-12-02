@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { config } from "../lib/config";
 import { shortAddress } from "../lib/format";
 import { VaultProvider } from "../features/vault/VaultProvider";
-import { useWallet, WalletProvider } from "../features/wallet/WalletProvider";
+import { useWallet } from "../features/wallet/WalletProvider";
 import { Logo, NavigationProgress, useRouteFocus } from "../ui";
 import styles from "./AppLayout.module.css";
 
@@ -68,10 +68,8 @@ function Shell() {
 /** The signed-in product: wallet + vault context, desktop top bar, phone tab bar. */
 export function AppLayout() {
   return (
-    <WalletProvider>
-      <VaultProvider>
-        <Shell />
-      </VaultProvider>
-    </WalletProvider>
+    <VaultProvider>
+      <Shell />
+    </VaultProvider>
   );
 }

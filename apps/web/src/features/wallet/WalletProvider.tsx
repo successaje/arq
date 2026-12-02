@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Hex } from "viem";
 import { config } from "../../lib/config";
-import { describeError, type FriendlyError } from "../../lib/errors";
+import type { FriendlyError } from "../../lib/errors";
 import { evmFromBech32, getQorex, waitForQorex } from "./qorex";
 
 export type WalletStatus = "detecting" | "missing" | "disconnected" | "connecting" | "connected";
@@ -97,6 +97,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         remember(true);
         return acc;
       } catch (err) {
+        // Loaded on demand: the error mapping pulls in the registry ABI and viem's client.
+        const { describeError } = await import("../../lib/errors");
         setError(describeError(err));
         setStatus("disconnected");
         return undefined;
