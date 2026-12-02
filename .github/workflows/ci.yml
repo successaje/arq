@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Core tests
+        run: pnpm --filter @arq/core test
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Contract tests
+        working-directory: contracts
+        run: |
+          forge install foundry-rs/forge-std --no-git
+          forge fmt --check
+          forge test -vv
+
+      - name: Build web app
+        run: pnpm --filter web build
