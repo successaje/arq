@@ -14,6 +14,7 @@ import { explorerTx } from "../../lib/config";
 import { formatDateTime } from "../../lib/format";
 import { Button, Callout, Dropzone, ErrorCallout, Field, Input, LinkButton, Skeleton, type StepItem, Stepper, useToast, WaxSeal } from "../../ui";
 import styles from "./WitnessPage.module.css";
+import { isSampleDomain } from "../../features/demo/sampleKeys";
 
 const STAGE_COPY: Record<Stage, { title: string; detail: string }> = {
   seal: { title: "Seal your private copy", detail: "Encrypting the email to your vault with ML-KEM-1024, on this device." },
@@ -220,6 +221,13 @@ function Flow() {
       )}
 
       {email && <EmailCard email={email} />}
+
+      {phase.kind === "review" && isSampleDomain(phase.email.signature.domain) && (
+        <Callout kind="info" title="A sample email">
+          Northwind Labs is Arq's fictional demo sender. Its domain is reserved, so it can never exist in DNS, and its DKIM key ships with Arq instead. Real emails are checked against
+          the sender's own DNS.
+        </Callout>
+      )}
 
       {phase.kind === "review" && phase.existing && (
         <Callout

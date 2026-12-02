@@ -22,6 +22,7 @@ import { config } from "../../lib/config";
 import { describeError, type FriendlyError } from "../../lib/errors";
 import { type EvidenceRecord, getRecord, saveRecord } from "../records/store";
 import { resolveRecipient } from "../records/recipients";
+import { sampleKeyFor } from "../demo/sampleKeys";
 import type { Vault } from "../vault/VaultProvider";
 import type { Account } from "../wallet/WalletProvider";
 import { type WriteStage, writeWitness } from "../wallet/registryWrites";
@@ -108,7 +109,10 @@ export function useWitnessFlow(account: Account | undefined, vault: Vault | null
       setPhase({ kind: "analyzing", fileName: file.name });
       try {
         if (file.size > 25 * 1024 * 1024) throw new RangeError("too large");
-        const email = await analyzeEmail(new Uint8Array(await file.arrayBuffer()));
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        // The fictional demo sender's keys ship with Arq; every other key comes from DNS.
+        const sampleKey = sampleKeyFor(bytes);
+        const email = await analyzeEmail(bytes, sampleKey ? { key: sampleKey } : {});
         if (id !== run.current) return;
         if (email.verification.status !== "pass") {
           return setPhase({
