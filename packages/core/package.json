@@ -8,7 +8,9 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./dkim": "./src/dkim/index.ts",
+    "./*": "./src/*.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",
@@ -29,5 +31,6 @@
     "mailauth": "^4.8.0",
     "typescript": "^5.6.3",
     "vitest": "^2.1.0"
-  }
+  },
+  "sideEffects": false
 }

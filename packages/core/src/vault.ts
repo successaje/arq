@@ -1,7 +1,7 @@
 /**
  * The Arq vault: one 32-byte secret per user, saved as a recovery code.
  *
- *   kem keys = QoreSeal sealKeysFromSeed(HKDF(seed, "arq-vault-kem-v1"))   (ML-KEM-1024 + X25519)
+ *   kem keys = QoreSeal sealKeysFromSeed(HKDF(seed, "arq-vault-kem-v1"))   (vault-keys.ts)
  *   salt(e)  = HMAC-SHA256(HKDF(seed, "arq-salt-v1"), sha256(DKIM b= of e))
  *
  * Why a vault of its own: QoreX cannot (yet) register KEM keys from a website and
@@ -12,7 +12,6 @@
  * Deriving the salt (instead of storing a random one) means the vault plus the
  * email always re-derive the proof, even on a new device.
  */
-import { type SealKeyPair, sealKeysFromSeed } from "@qorechain/qoreseal";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -61,14 +60,11 @@ export function seedFromRecoveryCode(code: string): Uint8Array {
   return seed.slice();
 }
 
-function derive(seed: Uint8Array, info: string): Uint8Array {
+/** HKDF-SHA256 sub-key of the vault seed for one purpose. */
+export function deriveVaultKey(seed: Uint8Array, info: string): Uint8Array {
   return hkdf(sha256, seed, new TextEncoder().encode("arq-vault"), new TextEncoder().encode(info), 32);
 }
 
-export function vaultSealKeys(seed: Uint8Array): SealKeyPair {
-  return sealKeysFromSeed(derive(seed, "arq-vault-kem-v1"));
-}
-
 export function saltFor(seed: Uint8Array, dkimSignature: Uint8Array): Hex {
-  return bytesToHex(hmac(sha256, derive(seed, "arq-salt-v1"), sha256(dkimSignature)));
+  return bytesToHex(hmac(sha256, deriveVaultKey(seed, "arq-salt-v1"), sha256(dkimSignature)));
 }

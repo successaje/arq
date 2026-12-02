@@ -7,3 +7,4 @@ export * from "./receipt.js";
 export * from "./seal.js";
 export * from "./statement.js";
 export * from "./vault.js";
+export * from "./vault-keys.js";

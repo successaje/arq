@@ -9,8 +9,8 @@ import {
   recoveryCodeFromSeed,
   saltFor,
   seedFromRecoveryCode,
-  vaultSealKeys,
 } from "../src/vault.js";
+import { vaultSealKeys } from "../src/vault-keys.js";
 
 describe("vault", () => {
   it("round-trips a recovery code, case- and dash-insensitively", () => {
