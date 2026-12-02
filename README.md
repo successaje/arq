@@ -57,6 +57,8 @@ Checked live on diana:
 
 Try it without an email of your own: open the [public checker](https://successaje.github.io/arq/verify) and press **Check the original** or **Check the forgery**.
 
+Check every row yourself with `cast` and the public RPC, no account needed: [docs/VERIFY_ON_CHAIN.md](docs/VERIFY_ON_CHAIN.md) walks through the witness record, the `pqcKeyStatus` answer for the witness account, the 4,627-byte ML-DSA-87 signature in the transaction, the ML-KEM-1024 vault key bound by ML-DSA-87, and the reverts.
+
 The PQC precompiles are active on diana only. ArqRegistry refuses to run without them (`PrecompileInactive`).
 
 ## Repository
@@ -69,7 +71,7 @@ scripts/            arq CLI, demo fixtures, deployment recorder
 docs/               product model, architecture, threat model, audit notes, roadmap, AI usage
 ```
 
-Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/VERIFY_ON_CHAIN.md](docs/VERIFY_ON_CHAIN.md)
 
 ## Run it locally
 
