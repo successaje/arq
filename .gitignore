@@ -7,7 +7,7 @@ dist/
 # Foundry
 contracts/out/
 contracts/cache/
-contracts/broadcast/*/31337/
+contracts/broadcast/
 contracts/lib/
 
 # Arq local secrets: sealed-copy salts, demo domain keys, encryption identities
