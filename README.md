@@ -20,7 +20,7 @@ The only thing that survives is a record made **before** a key falls, by a key t
 2. **Approve in QoreX.** Your account signs a short statement with its **ML-DSA-87** key, and QoreChain's `pqcVerify` precompile checks it on chain before anything is recorded.
 3. **Keep the proof.** Only a salted fingerprint of the signature goes on chain. The email is sealed to your vault with **ML-KEM-1024**, so nobody can harvest it now and read it later.
 
-Anyone can check the email later, with no account. They pick the date they stopped trusting RSA, and Arq tells them whether the email was witnessed before then. A forgery made with a recovered key carries a signature nobody witnessed, so it fails.
+Anyone can check the email later, with no account. They pick the date they stopped trusting RSA, and Arq tells them whether the email was witnessed before then. A forgery made with a recovered key carries a signature nobody witnessed, so it fails. They can download a plain-text report of the check to keep with the email.
 
 ## How QoreChain is used
 
@@ -65,10 +65,10 @@ The PQC precompiles are active on diana only. ArqRegistry refuses to run without
 
 ```
 contracts/          ArqRegistry + ArqStatements (Solidity 0.8.28, Foundry), 22 tests
-packages/core/      @arq/core: DKIM verification, commitments, statements, vault, sealing (27 tests)
-apps/web/           The product (React + Vite): landing, public checker, vault, witness, records
+packages/core/      @arq/core: DKIM verification, commitments, statements, vault, sealing (49 tests)
+apps/web/           The product (React + Vite): landing, public checker, vault, witness, records (38 tests)
 scripts/            arq CLI, demo fixtures, deployment recorder
-docs/               product model, architecture, threat model, audit notes, roadmap, AI usage
+docs/               product model, architecture, threat model, audit notes, on-chain checks, roadmap, AI usage
 ```
 
 Read next: [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/VERIFY_ON_CHAIN.md](docs/VERIFY_ON_CHAIN.md)
@@ -83,7 +83,8 @@ pnpm dev                       # http://localhost:5173
 ```
 
 ```sh
-pnpm --filter @arq/core test   # 27 tests: DKIM vs mailauth, vault, sealing, statements
+pnpm --filter @arq/core test   # 49 tests: DKIM vs mailauth, derivations vs Node's crypto, DNS fallback, vault, sealing, statements
+pnpm --filter web test         # 38 tests: proof links, verdicts, reports, errors, the demo vs the diana witness
 cd contracts && pnpm forge-std && forge test   # 22 tests
 pnpm typecheck
 ```
